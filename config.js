@@ -1,0 +1,145 @@
+/* ============================================================
+   SJ's EarthScience 허브 — 설정 파일
+   선생님이 고치는 곳은 이 파일 하나입니다. (index.html 은 화면 코드라 건드리지 않아도 돼요)
+   ============================================================ */
+
+/* ① Apps Script 웹 앱 주소
+   - 비워 두면 "체험 모드"로 동작해요. (학번 10101 / 비밀번호 10101, 선생님 teacher / 1234)
+   - apps-script/Code.gs 를 배포한 뒤 나오는 주소(…/exec)를 따옴표 안에 붙여 넣으세요. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzCrCbuo4H1CHfCxgkQcD2WdlTvdyIz7TbX-ypP_0MtV5urRvPQGSj_ELE78_K-MDYL/exec';
+
+/* ①-2 선생님 대시보드에서 바로 열 구글 시트 주소 (비워 두면 버튼이 안 보여요) */
+const SHEET_URL = '';   // 공개 저장소라 비워 둠 (구글 드라이브에서 직접 열기)
+
+/* ② 사이트 기본 정보 */
+const SITE = {
+  title: "SJ's EarthScience",
+  subtitle: '문제 풀고, 시뮬레이션하고, 답사 떠나는 지구과학 놀이터',
+  teacher: '이상준',
+  email: 'cepheid@kakao.com',
+};
+
+/* ③ 첫 화면 카드
+   - key   : 기록에 남는 이름 (바꾸면 배지 계산이 새로 시작되니 그대로 두세요)
+   - list  : 'sims' · 'labs' · 'tours' 이면 카드를 눌렀을 때 목록이 열려요. 없으면 url 로 바로 이동해요.
+   - autoLogin : 이 사이트의 로그인 저장 이름 — 허브에서 로그인하면 그 사이트도 자동으로 로그인돼요. */
+const BASE = 'https://earth516.github.io/';
+const SECTIONS = [
+  { key: 'int',   title: '통합과학 문제은행', icon: '🧪', color: '#65a30d', desc: '단원별 문제 풀이 · 체크 · 오답 노트',
+    url: BASE + 'Integrated_test/', autoLogin: '통합과학' },
+  { key: 'earth', title: '지구과학 문제은행', icon: '🌏', color: '#0284c7', desc: '성취기준·주제별 문제 풀이 · 오답 노트',
+    url: BASE + 'Earth_Test/', autoLogin: '지구과학' },
+  { key: 'sim',   title: '시뮬레이션 실험실', icon: '🌀', color: '#7c3aed', desc: '직접 조작하며 원리를 찾는 시뮬레이션',
+    list: 'sims' },
+  { key: 'lab',   title: '실험·활동 보고서', icon: '📋', color: '#d97706', desc: '실험하고 보고서로 정리하기',
+    list: 'labs', more: BASE + 'lab-reports/' },
+  { key: 'tour',  title: '가상 지질 답사',   icon: '🗺️', color: '#c2410c', desc: '360° 사진으로 떠나는 지질 답사',
+    list: 'tours', more: BASE + 'geo_tour/' },
+  { key: 'check', title: '단원 점검',        icon: '✅', color: '#0f766e', desc: '개념 정리 → 세상과 연결 → OX 확인',
+    url: BASE + 'sj-hub/' },
+];
+
+/* ④ 시뮬레이션 실험실 목록 (lab-reports 안의 시뮬레이션)
+   - id 는 기록용 이름이에요. 한 번 정하면 바꾸지 마세요. */
+const LAB = path => BASE + 'lab-reports/reports/' + path + '/index.html';
+const SIMS = [
+  { id: 'greenhouse', title: '온실효과와 지구 열수지', subject: '지구과학', icon: '🌡️',
+    desc: '두 페트병의 온도 곡선과 지구의 에너지 흐름 비교', url: LAB('earth-science/atmosphere-ocean/greenhouse-energy-balance') },
+  { id: 'sed-structures', title: '퇴적 구조', subject: '지구과학', icon: '🏖️',
+    desc: '사층리·점이층리·연흔·건열 형성 과정을 3D로 관찰', url: LAB('earth-science/geology/sedimentary-structures') },
+  { id: 'geo-section', title: '지질 단면도', subject: '지구과학', icon: '🪨',
+    desc: '나만의 지질 단면을 만들고 생성 순서를 거꾸로 추론', url: LAB('earth-science/geology/geo-section-lab') },
+  { id: 'deep-circulation', title: '심층 순환의 발생 원리', subject: '지구과학', icon: '🌊',
+    desc: '수온·염분 차이로 생기는 밀도류와 심층 순환', url: LAB('earth-science/atmosphere-ocean/deep-circulation') },
+];
+
+/* ⑤ 실험·활동 보고서 목록 */
+const LABS = [
+  { id: 'argo', title: 'ARGO 자료로 해수의 성질 비교하기', subject: '지구과학', icon: '🛟',
+    url: LAB('earth-science/atmosphere-ocean/argo-seawater-comparison') },
+  { id: 'cloud', title: '구름 만들기 실험(단열 변화)', subject: '지구과학', icon: '☁️',
+    url: LAB('earth-science/atmosphere-ocean/cloud-formation') },
+  { id: 'igneous', title: '화성암 관찰하기', subject: '지구과학', icon: '🌋',
+    url: LAB('earth-science/geology/igneous-rocks') },
+  { id: 'sedimentary', title: '퇴적암 관찰하기', subject: '지구과학', icon: '🧱',
+    url: LAB('earth-science/geology/sedimentary-rocks') },
+  { id: 'fossil-expo', title: '지질시대 화석 박람회', subject: '지구과학', icon: '🦕',
+    url: LAB('earth-science/geology/geo-eras-expo') },
+  { id: 'em-induction', title: '자석과 코일의 전자기 유도', subject: '통합과학', icon: '🧲',
+    url: LAB('integrated-science/physics/electromagnetic-induction') },
+  { id: 'neutralization', title: '중화 반응 - 이온 모형 실험', subject: '통합과학', icon: '⚗️',
+    url: LAB('integrated-science/chemistry/neutralization-reaction') },
+  { id: 'ion-movement', title: '산성과 염기성을 나타내는 이온의 확인', subject: '통합과학', icon: '🔋',
+    url: LAB('integrated-science/chemistry/ion-movement') },
+  { id: 'copper-oxidation', title: '산화 환원 - 구리판 가열 실험', subject: '통합과학', icon: '🔥',
+    url: LAB('integrated-science/chemistry/copper-oxidation') },
+  { id: 'zinc-copper', title: '산화 환원 - 아연판과 황산 구리(Ⅱ)', subject: '통합과학', icon: '🧫',
+    url: LAB('integrated-science/chemistry/zinc-copper-reaction') },
+];
+
+/* ⑥ 가상 지질 답사 — 목록은 geo_tour 의 tours/index.json 에서 자동으로 불러와요.
+   (불러오지 못할 때만 아래 목록을 써요) */
+const TOUR_BASE = BASE + 'geo_tour/';
+const TOURS_FALLBACK = [
+  { id: 'daebudo', title: '대부도 방아머리 지질 답사' },
+  { id: 'gosu', title: '단양 고수동굴 지질 답사' },
+  { id: 'chotdae', title: '동해 추암 촛대바위 지질 답사' },
+  { id: 'cheongok', title: '동해 천곡황금박쥐동굴 지질 답사' },
+  { id: 'jusang', title: '제주 중문·대포해안 주상절리대 지질 답사' },
+  { id: 'suwolbong', title: '제주 수월봉 지질 답사' },
+];
+
+/* ⑦ 디지털 배지 — 지구과학 테마
+   stat(무엇을 세나요?)
+     days   : 서로 다른 날 접속한 일수 (허브 + 문제은행)
+     solved : 문제은행에서 채점한 문항 수 (같은 문항은 한 번만, 두 과목 합)
+     fixed  : 틀렸던 문항을 다시 풀어 맞힌 수 (오답 극복)
+     tours  : 들어가 본 가상 답사 수 ('all' = 답사 전부)
+     labs   : 들어가 본 시뮬레이션·실험 보고서 수
+     sections : 이용해 본 카드 종류 수 ('all' = 카드 전부)
+   tiers 의 at 숫자만 바꾸면 기준이 바뀌어요. */
+const BADGES = [
+  { group: '꾸준함', stat: 'days', unit: '일', shape: 'hex',
+    story: '매일 조금씩 자라는 광물 결정처럼',
+    tiers: [
+      { at: 3,  name: '석영',     icon: '🤍', color: '#94a3b8', note: '3일 접속' },
+      { at: 7,  name: '형석',     icon: '💚', color: '#10b981', note: '7일 접속' },
+      { at: 15, name: '자수정',   icon: '💜', color: '#8b5cf6', note: '15일 접속' },
+      { at: 30, name: '다이아몬드', icon: '💎', color: '#06b6d4', note: '30일 접속' },
+    ]},
+  { group: '문제풀이', stat: 'solved', unit: '문항', shape: 'circle',
+    story: '풀수록 더 먼 우주로',
+    tiers: [
+      { at: 30,  name: '달 탐사자',   icon: '🌙', color: '#a3a3a3', note: '30문항 채점' },
+      { at: 100, name: '지구 관측자', icon: '🌍', color: '#0ea5e9', note: '100문항 채점' },
+      { at: 300, name: '행성 탐험가', icon: '🪐', color: '#f59e0b', note: '300문항 채점' },
+      { at: 600, name: '항성 마스터', icon: '☀️', color: '#ef4444', note: '600문항 채점' },
+    ]},
+  { group: '오답 극복', stat: 'fixed', unit: '문항', shape: 'shield',
+    story: '압력을 받을수록 단단해지는 변성암처럼',
+    tiers: [
+      { at: 3,  name: '셰일',   icon: '🪨', color: '#78716c', note: '오답 3문항 극복' },
+      { at: 10, name: '점판암', icon: '🔷', color: '#475569', note: '오답 10문항 극복' },
+      { at: 30, name: '편암',   icon: '✨', color: '#0d9488', note: '오답 30문항 극복' },
+      { at: 60, name: '편마암', icon: '🏔️', color: '#be123c', note: '오답 60문항 극복' },
+    ]},
+  { group: '가상 답사', stat: 'tours', unit: '곳', shape: 'pin',
+    story: '노두를 찾아 떠나는 지질학자',
+    tiers: [
+      { at: 1,     name: '첫 발자국',   icon: '👣', color: '#f97316', note: '답사 1곳' },
+      { at: 3,     name: '답사 탐험가', icon: '🧭', color: '#ea580c', note: '답사 3곳' },
+      { at: 'all', name: '답사 마스터', icon: '🗺️', color: '#9a3412', note: '모든 답사 완료' },
+    ]},
+  { group: '탐구', stat: 'labs', unit: '개', shape: 'flask',
+    story: '직접 해 보며 찾는 원리',
+    tiers: [
+      { at: 1,  name: '실험 새내기', icon: '🔬', color: '#a78bfa', note: '시뮬레이션·실험 1개' },
+      { at: 5,  name: '탐구가',     icon: '⚗️', color: '#7c3aed', note: '시뮬레이션·실험 5개' },
+      { at: 10, name: '실험실 마스터', icon: '🏅', color: '#5b21b6', note: '시뮬레이션·실험 10개' },
+    ]},
+  { group: '골고루', stat: 'sections', unit: '곳', shape: 'globe',
+    story: '지권·수권·기권을 모두 아는 사람',
+    tiers: [
+      { at: 'all', name: '지구 시스템 탐험가', icon: '🌐', color: '#0f766e', note: '모든 카드 이용' },
+    ]},
+];
