@@ -36,7 +36,7 @@ const SECTIONS = [
   { key: 'lab',   title: '실험·활동 보고서', icon: '📋', color: '#d97706', desc: '실험하고 보고서로 정리하기',
     list: 'labs', more: BASE + 'lab-reports/' },
   { key: 'tour',  title: '가상 지질 답사',   icon: '🗺️', color: '#c2410c', desc: '360° 사진으로 떠나는 지질 답사',
-    list: 'tours', more: BASE + 'geo_tour/' },
+    url: BASE + 'geo_tour/' },
   { key: 'check', title: '단원 점검',        icon: '✅', color: '#0f766e', desc: '개념 정리 → 세상과 연결 → OX 확인',
     url: BASE + 'sj-hub/' },
 ];
