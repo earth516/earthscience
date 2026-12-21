@@ -44,8 +44,8 @@ a{color:inherit}
 #login{min-height:100vh;display:flex;flex-direction:column}
 #login .center{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px}
 .login-box{width:100%;max-width:360px}
-.login-box .brand{font-size:30px}
-.login-box .sub{color:var(--ink2);font-size:14px;margin:6px 0 28px}
+.login-box .brand{font-size:30px;text-align:center}
+.login-box .sub{color:var(--ink2);font-size:14px;margin:6px 0 28px;text-align:center}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
 .field input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:16px}
@@ -127,6 +127,19 @@ header.top .brand,.link{white-space:nowrap}
 #login .login-box{background:rgba(255,255,255,.96);color:var(--ink);border-radius:18px;padding:32px 28px;box-shadow:0 24px 60px rgba(5,8,30,.45)}
 #login .login-box .brand{color:var(--ink)}
 #login .login-box .brand b{color:var(--accent)}
+/* 로그인 제목 애니메이션: 처음엔 살짝 떠오르고, 이후 빛이 천천히 훑고 지나가요 */
+.brand-anim{position:relative;animation:brandRise .9s cubic-bezier(.2,.7,.2,1) both}
+.brand-anim b,.brand-anim .es{display:inline-block;position:relative;background-size:260% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:brandShine 6s ease-in-out 1.2s infinite}
+.brand-anim b{background-image:linear-gradient(100deg,var(--accent) 42%,#7dd3c8 50%,var(--accent) 58%)}
+.brand-anim .es{background-image:linear-gradient(100deg,var(--ink) 42%,#8fb7ff 50%,var(--ink) 58%)}
+.brand-anim .spark{position:absolute;top:-6px;right:-8px;width:14px;height:14px;pointer-events:none;
+  background:radial-gradient(circle,#fff7d6 0 15%,#f6b23c 40%,#f59e0b 70%);
+  clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+  opacity:0;animation:twinkle 6s ease-in-out 1.2s infinite}
+@keyframes brandRise{from{opacity:0;transform:translateY(10px);letter-spacing:.06em}to{opacity:1;transform:none;letter-spacing:-.02em}}
+@keyframes brandShine{0%{background-position:120% 0}45%,100%{background-position:-20% 0}}
+@keyframes twinkle{0%,38%{opacity:0;transform:scale(.4) rotate(0)}46%{opacity:1;transform:scale(1.25) rotate(45deg)}56%,100%{opacity:0;transform:scale(.4) rotate(90deg)}}
+@media (prefers-reduced-motion:reduce){.brand-anim,.brand-anim b,.brand-anim .es,.brand-anim .spark{animation:none}.brand-anim b,.brand-anim .es{-webkit-text-fill-color:currentColor;background:none}}
 .home-tight .notices{margin-top:8px}
 .home-tight .cards{margin-top:24px}
 
@@ -209,13 +222,12 @@ footer .wrap{padding-top:16px;padding-bottom:32px;font-size:13px;color:var(--ink
 <section id="login" class="hidden sky-wrap">
   <div class="center">
     <form class="login-box" onsubmit="event.preventDefault();doLogin()">
-      <div class="brand"><b>SJ's</b> EarthScience</div>
+      <div class="brand brand-anim" aria-label="SJ's EarthScience"><b>SJ's</b> <span class="es">EarthScience<i class="spark" aria-hidden="true"></i></span></div>
       <div class="sub" id="login-sub"></div>
       <div class="field"><label for="lid">학번</label><input id="lid" inputmode="numeric" autocomplete="username"></div>
       <div class="field"><label for="lpw">비밀번호</label><input id="lpw" type="password" autocomplete="current-password" placeholder="처음에는 학번과 같아요"></div>
       <div class="err" id="lerr" role="alert"></div>
       <button class="btn btn-main" id="lbtn">로그인</button>
-      <div class="hint" id="login-hint">한 번 로그인하면 문제은행도 자동으로 로그인돼요.</div>
     </form>
   </div>
 </section>
@@ -311,9 +323,8 @@ function unshareLogin() { if (!SAME_SITE) return; SECTIONS.filter(s => s.autoLog
    ========================================================= */
 function showLogin(msg = '') {
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
-  $('login-sub').innerHTML = esc(SITE.subtitle) + (DEMO ? '<br><span class="demo" style="margin-top:10px">체험 모드 · 통합 10101 · 지구 20106 (비밀번호=학번) · 선생님 teacher / 1234</span>' : '');
+  $('login-sub').innerHTML = (DEMO ? '<span class="demo" style="margin-top:10px">체험 모드 · 통합 10101 · 지구 20106 (비밀번호=학번) · 선생님 teacher / 1234</span>' : '');
   $('lerr').textContent = msg;
-  if (!SAME_SITE) $('login-hint').textContent = '문제은행·답사도 같은 학번·비밀번호로 들어가요.';
   const saved = lsGet(LS_HUB);
   $('lid').value = saved?.id || ''; $('lpw').value = '';
   setTimeout(() => $(saved?.id ? 'lpw' : 'lid').focus(), 30);
