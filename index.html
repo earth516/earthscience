@@ -215,7 +215,7 @@ footer .wrap{padding-top:16px;padding-bottom:32px;font-size:13px;color:var(--ink
       <div class="field"><label for="lpw">비밀번호</label><input id="lpw" type="password" autocomplete="current-password" placeholder="처음에는 학번과 같아요"></div>
       <div class="err" id="lerr" role="alert"></div>
       <button class="btn btn-main" id="lbtn">로그인</button>
-      <div class="hint">한 번 로그인하면 문제은행도 자동으로 로그인돼요.</div>
+      <div class="hint" id="login-hint">한 번 로그인하면 문제은행도 자동으로 로그인돼요.</div>
     </form>
   </div>
 </section>
@@ -291,17 +291,20 @@ const secOpen = sec => {
 };
 const openSections = () => SECTIONS.filter(secOpen);
 
-/* 문제은행 자동 로그인: 같은 주소(earth516.github.io)라서 저장 공간을 같이 써요 */
+/* 문제은행 자동 로그인: 허브와 문제은행이 같은 주소일 때만 저장 공간을 같이 써요.
+   허브가 jiguyanolja.com 에 있으면 문제은행(earth516.github.io)은 처음 한 번 따로 로그인해요. */
+const SAME_SITE = (() => { try { return new URL(BASE).host === location.host; } catch (e) { return false; } })();
 /* 문제은행은 아직 비밀번호로 확인해요. 그래서 비밀번호는 로그인·비밀번호 변경 때만 문제은행 칸에 넘겨 주고,
    허브(sj_hub_user)에는 저장하지 않아요. */
 function shareLogin(pw) {
+  if (!SAME_SITE) return;
   SECTIONS.filter(s => s.autoLogin).forEach(s => {
     const cur = lsGet(bankKey(s.autoLogin));
     if (cur && cur.id && cur.id !== user.id) { lsSet('sj_data_' + s.autoLogin, null); lsSet(bankKey(s.autoLogin), null); }
     if (pw && canSee(s.subject)) lsSet(bankKey(s.autoLogin), { id: user.id, pw, name: user.name });
   });
 }
-function unshareLogin() { SECTIONS.filter(s => s.autoLogin).forEach(s => lsSet(bankKey(s.autoLogin), null)); }
+function unshareLogin() { if (!SAME_SITE) return; SECTIONS.filter(s => s.autoLogin).forEach(s => lsSet(bankKey(s.autoLogin), null)); }
 
 /* =========================================================
    로그인
@@ -310,6 +313,7 @@ function showLogin(msg = '') {
   $('app').classList.add('hidden'); $('login').classList.remove('hidden');
   $('login-sub').innerHTML = esc(SITE.subtitle) + (DEMO ? '<br><span class="demo" style="margin-top:10px">체험 모드 · 통합 10101 · 지구 20106 (비밀번호=학번) · 선생님 teacher / 1234</span>' : '');
   $('lerr').textContent = msg;
+  if (!SAME_SITE) $('login-hint').textContent = '문제은행·답사도 같은 학번·비밀번호로 들어가요.';
   const saved = lsGet(LS_HUB);
   $('lid').value = saved?.id || ''; $('lpw').value = '';
   setTimeout(() => $(saved?.id ? 'lpw' : 'lid').focus(), 30);
@@ -483,7 +487,7 @@ function renderHome() {
     if (sec.list === 'sims') meta = `${SIMS.filter(i => canSee(i.subject)).length}개`;
     if (sec.list === 'labs') meta = `${LABS.filter(i => canSee(i.subject)).length}개`;
     if (sec.list === 'tours') meta = `${s.tours.length} / ${tours.length} 다녀옴`;
-    if (sec.autoLogin) meta = '자동 로그인';
+    if (sec.autoLogin) meta = SAME_SITE ? '자동 로그인' : '같은 학번·비번';
     return `<button class="card" style="--c:${sec.color}" onclick="openSection('${sec.key}')">
       <div class="top"><span class="dot"></span>${meta}</div>
       <h3>${esc(sec.title)}</h3><p>${esc(sec.desc)}</p><span class="arr">→</span></button>`;
@@ -713,7 +717,7 @@ async function demoApi(req) {
   const real = s.pw || req.id;
   if (real !== req.pw) return { ok: false, code: 'auth', error: '비밀번호가 맞지 않아요.' };
   const home = () => ({ ok: true, earth: !!s.earth, stats: db.stats[req.id] || null, awards: db.awards[req.id] || [],
-    notices: [{ date: '12월 20일', title: '허브가 열렸어요', body: '한 번 로그인하면 문제은행도 자동으로 로그인돼요.', link: '' }] });
+    notices: [{ date: '12월 20일', title: '허브가 열렸어요', body: '문제은행·답사는 처음 한 번 같은 학번·비밀번호로 로그인해요.', link: '' }] });
   const save = () => lsSet('sj_hub_demo2', db);
   switch (req.action) {
     case 'login': return Object.assign(home(), { name: s.name, role: s.role, mustChange: false });
