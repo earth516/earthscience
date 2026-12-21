@@ -275,7 +275,8 @@ function toast(msg) {
 }
 
 async function api(action, extra = {}) {
-  const body = { action, id: user?.id, pw: user?.pw, ...extra };
+  const cred = user?.token ? { token: user.token } : { pw: user?.pw };   // 저장된 건 토큰, 비밀번호는 로그인할 때만
+  const body = { action, id: user?.id, ...cred, ...extra };
   if (DEMO) return demoApi(body);
   const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
   return res.json();
@@ -291,11 +292,13 @@ const secOpen = sec => {
 const openSections = () => SECTIONS.filter(secOpen);
 
 /* 문제은행 자동 로그인: 같은 주소(earth516.github.io)라서 저장 공간을 같이 써요 */
-function shareLogin() {
-  SECTIONS.filter(s => s.autoLogin && canSee(s.subject)).forEach(s => {
+/* 문제은행은 아직 비밀번호로 확인해요. 그래서 비밀번호는 로그인·비밀번호 변경 때만 문제은행 칸에 넘겨 주고,
+   허브(sj_hub_user)에는 저장하지 않아요. */
+function shareLogin(pw) {
+  SECTIONS.filter(s => s.autoLogin).forEach(s => {
     const cur = lsGet(bankKey(s.autoLogin));
-    if (cur && cur.id && cur.id !== user.id) lsSet('sj_data_' + s.autoLogin, null);
-    lsSet(bankKey(s.autoLogin), { id: user.id, pw: user.pw, name: user.name });
+    if (cur && cur.id && cur.id !== user.id) { lsSet('sj_data_' + s.autoLogin, null); lsSet(bankKey(s.autoLogin), null); }
+    if (pw && canSee(s.subject)) lsSet(bankKey(s.autoLogin), { id: user.id, pw, name: user.name });
   });
 }
 function unshareLogin() { SECTIONS.filter(s => s.autoLogin).forEach(s => lsSet(bankKey(s.autoLogin), null)); }
@@ -320,8 +323,9 @@ async function doLogin() {
   try {
     const r = await api('login');
     if (!r.ok) throw new Error(r.error || '로그인에 실패했어요.');
-    user.name = r.name; user.role = r.role; user.earth = !!r.earth;
-    lsSet(LS_HUB, user); shareLogin();
+    user = { id: r.id || id, name: r.name, role: r.role, earth: !!r.earth, token: r.token };
+    if (!r.token) user.pw = pw;                       // (토큰을 못 받은 경우에만 예전 방식)
+    lsSet(LS_HUB, user); shareLogin(pw);
     home = r; enterApp();
     if (r.mustChange) openPw(true);
   } catch (e) {
@@ -332,9 +336,13 @@ async function doLogin() {
 
 async function resume() {
   user = lsGet(LS_HUB);
-  if (!user?.id || !user?.pw) return showLogin();
+  if (!user?.id || !(user.token || user.pw)) return showLogin();
   enterApp(true);
   try {
+    if (!user.token && user.pw) {                    // 예전에 비밀번호로 저장된 학생 → 토큰으로 바꾸기
+      const l = await api('login');
+      if (l.ok && l.token) { user = { id: user.id, name: l.name, role: l.role, earth: !!l.earth, token: l.token }; lsSet(LS_HUB, user); }
+    }
     const r = await api('home');
     if (!r.ok) { if (r.code === 'auth') return logout(r.error); throw new Error(r.error); }
     if ('earth' in r) { user.earth = !!r.earth; lsSet(LS_HUB, user); }
@@ -385,7 +393,8 @@ async function savePw(forced) {
   try {
     const r = await api('changePw', { newPw: a });
     if (!r.ok) throw new Error(r.error);
-    user.pw = a; lsSet(LS_HUB, user); shareLogin();
+    if (r.token) { user.token = r.token; delete user.pw; } else user.pw = a;
+    lsSet(LS_HUB, user); shareLogin(a);
     closeLayer(); toast('비밀번호를 바꿨어요.');
   } catch (e) { $('perr').textContent = e.message || '바꾸지 못했어요.'; $('pbtn').disabled = false; }
 }
@@ -408,13 +417,20 @@ function mergedStats() {
 function statValue(s, stat) {
   const keys = openSections().map(x => x.key);
   return { days: s.days || 0, solved: (s.solved?.int || 0) + (s.solved?.earth || 0), fixed: s.fixed || 0,
-    tours: (s.tours || []).length, labs: (s.labs || []).length,
+    tours: (s.tours || []).length, places: (s.toursDone || []).length, labs: (s.labs || []).length,
     sections: (s.sections || []).filter(k => keys.includes(k)).length }[stat] || 0;
 }
 const tierAt = (g, t) => t.at === 'all' ? (g.stat === 'tours' ? tours.length : openSections().length) : t.at;
+/* 가상 답사 배지는 장소마다 하나 — 목록은 답사 사이트의 tours/index.json (badge: {name, icon, color}) */
+function groupTiers(g) {
+  if (g.stat !== 'places') return g.tiers;
+  return tours.map(t => ({ place: t.id, name: t.badge?.name || String(t.title || t.id).replace(/\s*지질\s*답사\s*$/, ''),
+    icon: t.badge?.icon || '🧭', color: t.badge?.color || '#ea580c', note: (t.title || t.id) + ' 미션 완료' }));
+}
+const tierOk = (g, t, s) => g.stat === 'places' ? (s.toursDone || []).includes(t.place) : statValue(s, g.stat) >= tierAt(g, t);
 function earnedBadges(s) {
   const out = [];
-  BADGES.forEach(g => { const v = statValue(s, g.stat); g.tiers.forEach(t => { if (v >= tierAt(g, t)) out.push({ g, t, id: g.group + ':' + t.name }); }); });
+  BADGES.forEach(g => groupTiers(g).forEach(t => { if (tierOk(g, t, s)) out.push({ g, t, id: g.group + ':' + (t.place || t.name) }); }));
   return out;
 }
 
@@ -493,12 +509,13 @@ function openBadges() {
 
 function badgesHTML(s, awards) {
   let html = BADGES.map(g => {
-    const v = statValue(s, g.stat);
-    const next = g.tiers.find(t => v < tierAt(g, t));
+    const v = statValue(s, g.stat), tiers = groupTiers(g);
+    const next = g.stat === 'places' ? null : tiers.find(t => v < tierAt(g, t));
+    const doneN = tiers.filter(t => tierOk(g, t, s)).length;
     return `<div class="brow"><span class="g">${esc(g.group)}</span>
-      <div class="list">${g.tiers.map(t => { const ok = v >= tierAt(g, t);
+      <div class="list">${tiers.map(t => { const ok = tierOk(g, t, s);
         return `<div class="badge ${ok ? '' : 'off'}" title="${esc(t.note)}">${badgeSVG(g.shape, t.color, t.icon)}<span>${esc(t.name)}</span></div>`; }).join('')}</div>
-      <span class="nx">${next ? `${esc(next.name)}까지 ${tierAt(g, next) - v}${esc(g.unit)}` : '모두 모음'}</span></div>`;
+      <span class="nx">${g.stat === 'places' ? `${doneN} / ${tiers.length}곳 미션 완료` : next ? `${esc(next.name)}까지 ${tierAt(g, next) - v}${esc(g.unit)}` : '모두 모음'}</span></div>`;
   }).join('');
   if (awards.length) html += `<div class="brow"><span class="g">특별</span><div class="list">${awards.map(a =>
     `<div class="badge" title="${esc(a.desc)}">${badgeSVG('star', '#eab308', a.icon)}<span>${esc(a.name)}</span></div>`).join('')}</div><span class="nx">선생님이 준 배지</span></div>`;
@@ -608,7 +625,7 @@ async function showDash() {
 function rowOf(st) {
   const s = st.stats || {}, earned = earnedBadges(s);
   return { id: st.id, name: st.name, cls: classOf(st.id), earth: st.earth ? 1 : 0, days: s.days || 0, lastDay: s.lastDay || '', last: s.last ? s.last.label : '',
-    int: s.solved?.int || 0, earthN: s.solved?.earth || 0, fixed: s.fixed || 0, tours: (s.tours || []).length, labs: (s.labs || []).length,
+    int: s.solved?.int || 0, earthN: s.solved?.earth || 0, fixed: s.fixed || 0, tours: (s.toursDone || []).length, labs: (s.labs || []).length,
     badges: earned.length + (st.awards || 0), initialPw: st.initialPw };
 }
 
@@ -620,7 +637,7 @@ function renderDash() {
   list.sort((a, b) => (typeof a[k] === 'number' ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]), 'ko')) * dashSort.dir);
   window._dashList = list;
   const wk = d.week || {}, wmax = Math.max(1, ...Object.values(wk));
-  const cols = [['id', '학번', 'l'], ['name', '이름', 'l'], ['earth', '지구'], ['days', '접속일'], ['lastDay', '마지막 접속'], ['last', '최근 이동', 'l'], ['int', '통합 채점'], ['earthN', '지구 채점'], ['fixed', '오답 극복'], ['tours', '답사'], ['labs', '탐구'], ['badges', '배지']];
+  const cols = [['id', '학번', 'l'], ['name', '이름', 'l'], ['earth', '지구'], ['days', '접속일'], ['lastDay', '마지막 접속'], ['last', '최근 이동', 'l'], ['int', '통합 채점'], ['earthN', '지구 채점'], ['fixed', '오답 극복'], ['tours', '답사 완료'], ['labs', '탐구'], ['badges', '배지']];
   $('dash').innerHTML = `
     <section class="hero" style="padding-bottom:0"><h1>대시보드</h1>
       <p style="color:var(--ink2);margin:6px 0 0;font-size:14px">통계는 ${esc(d.at || '')} 기준 · 3분마다 새로 계산해요.</p></section>
@@ -681,7 +698,7 @@ function demoDb() {
     const earth = i >= 5, id = (earth ? '201' : '101') + String(i + 1).padStart(2, '0'), r = n => (i * 37 + n * 13) % 100;
     S[id] = { name: nm, pw: '', role: '학생', earth };
     stats[id] = { days: i === 0 ? 3 : r(1) % 25, lastDay: '2026-12-1' + (i % 9), solved: { int: r(2) * 2, earth: earth ? r(3) * 2 : 0 },
-      fixed: r(4) % 20, tours: TOURS_FALLBACK.slice(0, i === 0 ? 1 : r(5) % 7).map(t => t.id),
+      fixed: r(4) % 20, tours: [], toursDone: TOURS_FALLBACK.slice(0, i === 0 ? 1 : r(5) % 7).map(t => t.id),
       labs: LABS.slice(5, 5 + (i % 3)).map(x => 'lab:' + x.id), sections: ['int', 'tour'],
       last: i === 0 ? { label: '대부도 방아머리 지질 답사', section: 'tour', target: 'tour:daebudo', time: '12/18 14:20' } : null };
   });

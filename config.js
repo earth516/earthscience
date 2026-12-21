@@ -79,16 +79,20 @@ const LABS = [
     url: LAB('integrated-science/chemistry/zinc-copper-reaction') },
 ];
 
-/* ⑥ 가상 지질 답사 — 목록은 geo_tour 의 tours/index.json 에서 자동으로 불러와요.
-   (불러오지 못할 때만 아래 목록을 써요) */
+/* ⑥ 가상 지질 답사 장소와 장소 배지 — geo_tour 의 tours/index.json 에서 자동으로 불러와요.
+   (불러오지 못할 때만 아래 목록을 써요. 배지는 장소 미션을 모두 성공하면 생겨요) */
 const TOUR_BASE = BASE + 'geo_tour/';
 const TOURS_FALLBACK = [
-  { id: 'daebudo', title: '대부도 방아머리 지질 답사' },
-  { id: 'gosu', title: '단양 고수동굴 지질 답사' },
-  { id: 'chotdae', title: '동해 추암 촛대바위 지질 답사' },
-  { id: 'cheongok', title: '동해 천곡황금박쥐동굴 지질 답사' },
-  { id: 'jusang', title: '제주 중문·대포해안 주상절리대 지질 답사' },
-  { id: 'suwolbong', title: '제주 수월봉 지질 답사' },
+  { id: 'daebudo',    title: '대부도 방아머리 지질 답사',             badge: { name: '대부도 습곡 탐험가',     icon: '🌊', color: '#0ea5e9' } },
+  { id: 'gosu',       title: '단양 고수동굴 지질 답사',               badge: { name: '고수동굴 종유석 탐험가', icon: '🦇', color: '#a16207' } },
+  { id: 'chotdae',    title: '동해 추암 촛대바위 지질 답사',          badge: { name: '추암 촛대바위 탐험가',   icon: '🕯️', color: '#f97316' } },
+  { id: 'cheongok',   title: '동해 천곡황금박쥐동굴 지질 답사',       badge: { name: '천곡동굴 석주 탐험가',   icon: '🏮', color: '#ca8a04' } },
+  { id: 'jusang',     title: '제주 중문·대포해안 주상절리대 지질 답사', badge: { name: '주상절리 기둥 탐험가',   icon: '🧱', color: '#475569' } },
+  { id: 'suwolbong',  title: '제주 수월봉 지질 답사',                 badge: { name: '수월봉 화산 탐험가',     icon: '🌋', color: '#dc2626' } },
+  { id: 'sainam',     title: '단양 사인암 지질 답사',                 badge: { name: '사인암 절리 탐험가',     icon: '🪨', color: '#8b5cf6' } },
+  { id: 'seorak',     title: '설악산 울산바위 지질 답사',             badge: { name: '울산바위 화강암 탐험가', icon: '⛰️', color: '#16a34a' } },
+  { id: 'chaeseok',   title: '부안 변산반도 채석강 지질 답사',        badge: { name: '채석강 지층 탐험가',     icon: '📚', color: '#d97706' } },
+  { id: 'taejongdae', title: '부산 태종대 지질 답사',                 badge: { name: '태종대 해안 절벽 탐험가', icon: '🗼', color: '#2563eb' } },
 ];
 
 /* ⑦ 디지털 배지 — 지구과학 테마
@@ -96,7 +100,7 @@ const TOURS_FALLBACK = [
      days   : 서로 다른 날 접속한 일수 (허브 + 문제은행)
      solved : 문제은행에서 채점한 문항 수 (같은 문항은 한 번만, 두 과목 합)
      fixed  : 틀렸던 문항을 다시 풀어 맞힌 수 (오답 극복)
-     tours  : 들어가 본 가상 답사 수 ('all' = 답사 전부)
+     places : 가상 답사 장소별 배지 (답사 사이트에서 장소 미션을 모두 성공하면)
      labs   : 들어가 본 시뮬레이션·실험 보고서 수
      sections : 이용해 본 카드 종류 수 ('all' = 카드 전부)
    tiers 의 at 숫자만 바꾸면 기준이 바뀌어요. */
@@ -125,13 +129,9 @@ const BADGES = [
       { at: 30, name: '편암',   icon: '✨', color: '#0d9488', note: '오답 30문항 극복' },
       { at: 60, name: '편마암', icon: '🏔️', color: '#be123c', note: '오답 60문항 극복' },
     ]},
-  { group: '가상 답사', stat: 'tours', unit: '곳', shape: 'pin',
-    story: '노두를 찾아 떠나는 지질학자',
-    tiers: [
-      { at: 1,     name: '첫 발자국',   icon: '👣', color: '#f97316', note: '답사 1곳' },
-      { at: 3,     name: '답사 탐험가', icon: '🧭', color: '#ea580c', note: '답사 3곳' },
-      { at: 'all', name: '답사 마스터', icon: '🗺️', color: '#9a3412', note: '모든 답사 완료' },
-    ]},
+  { group: '가상 답사', stat: 'places', unit: '곳', shape: 'pin',
+    story: '장소마다 미션을 모두 성공하면 그 장소 배지',
+    tiers: [] },   // ← 장소 목록은 답사 사이트 tours/index.json 의 badge 에서 자동으로 만들어요
   { group: '탐구', stat: 'labs', unit: '개', shape: 'flask',
     story: '직접 해 보며 찾는 원리',
     tiers: [
