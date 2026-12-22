@@ -99,6 +99,24 @@ header.top .brand,.link{white-space:nowrap}
 .b-pip svg{width:28px;height:28px;display:block}
 .b-pip.off svg{filter:grayscale(1);opacity:.25}
 
+/* 특별 배지 진열대 · 배지 상세 카드 */
+.badge{background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.badge small{font-size:10px;color:var(--ink3);margin-top:1px;line-height:1.2}
+.b-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;padding:14px 10px 12px;border-radius:14px;
+  background:linear-gradient(180deg,#fff8e6,#fdf3d6);border:1px solid #f1d68a;box-shadow:inset 0 -6px 0 rgba(180,130,20,.08)}
+.badge.spc{width:auto}
+.badge.spc svg{width:58px;height:58px;filter:drop-shadow(0 0 7px rgba(234,179,8,.55))}
+.badge.spc span{font-weight:700;color:var(--ink)}
+.bcard-wrap{z-index:60;align-items:center}
+.bcard{text-align:center;max-width:320px}
+.bcard .bc-pic svg{width:96px;height:96px;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+.bcard.off .bc-pic svg{filter:grayscale(1);opacity:.35}
+.bc-kind{font-size:12px;font-weight:700;color:var(--accent);margin:8px 0 2px}
+.bcard h3{margin:0 0 8px}
+.bcard .bc-desc{color:var(--ink);font-size:15px;margin:0 0 6px}
+.bcard .bc-story{color:var(--ink3);font-size:13px;margin:0 0 10px}
+.bcard .bc-st{font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 14px}
+
 /* 특별 배지 주기 */
 .aw-icons{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .aw-ic{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:20px;line-height:1;padding:0}
@@ -472,7 +490,7 @@ const tierValue = (g, t, s) => g.stat === 'events' ? (s.eventSolved?.[t.key] || 
 /* 가상 답사 배지는 장소마다 하나 — 목록은 답사 사이트의 tours/index.json (badge: {name, icon, color}) */
 function groupTiers(g) {
   if (g.stat === 'events') return EVENTS.map(e => ({ key: e.name, at: e.target, name: e.name, icon: e.icon || '⏳', color: '#db2777',
-    note: `${e.start.slice(5).replace('-', '/')}~${e.end.slice(5).replace('-', '/')} 동안 ${e.target}문항 채점`, until: e.end }));
+    note: `${e.start.slice(5).replace('-', '/')}~${e.end.slice(5).replace('-', '/')} 동안 ${e.target}문항 채점`, from: e.start, until: e.end }));
   if (g.stat !== 'places') return g.tiers;
   return tours.map(t => ({ place: t.id, name: t.badge?.name || String(t.title || t.id).replace(/\s*지질\s*답사\s*$/, ''),
     icon: t.badge?.icon || '🧭', color: t.badge?.color || '#ea580c', note: (t.title || t.id) + ' 미션 완료' }));
@@ -558,38 +576,68 @@ function openBadges() {
 }
 
 function badgesHTML(s, awards) {
-  /* 위: 모은 배지만 크게 · 아래: 묶음마다 '다음 목표' 한 줄 + 진행 막대 + 작은 배지 줄 */
-  const mine = [];
-  visibleBadges().forEach(g => groupTiers(g).forEach(t => { if (tierOk(g, t, s)) mine.push(
-    `<div class="badge" title="${esc(t.note)}">${badgeSVG(g.shape, t.color, t.icon)}<span>${esc(t.name)}</span></div>`); }));
-  awards.forEach(a => mine.push(`<div class="badge" title="${esc(a.desc || '선생님이 준 배지')}">${badgeSVG('star', '#eab308', a.icon)}<span>${esc(a.name)}</span></div>`));
-  let html = `<div class="b-h">모은 배지</div>` + (mine.length
+  /* 맨 위: 특별 배지 진열대(선생님 배지·이벤트 배지) · 모은 배지 · 다음 목표
+     배지를 누르면 상세 카드가 떠요. */
+  const info = window._bInfo = [];
+  const md = d => String(d || '').slice(5).replace('-', '/').replace(/^0/, '').replace('/0', '/');
+  const card = (o, cls, inner) => { info.push(o); return `<button type="button" class="${cls}" onclick="badgeCard(${info.length - 1})">${inner}</button>`; };
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const shelf = [], mine = [];
+  awards.forEach(a => shelf.push(card({ svg: badgeSVG('star', '#eab308', a.icon, 96), name: a.name, kind: '선생님이 준 특별 배지', desc: a.desc, when: a.date, ok: true },
+    'badge spc', `${badgeSVG('star', '#eab308', a.icon)}<span>${esc(a.name)}</span><small>${esc(a.date || '')} 선생님</small>`)));
+  visibleBadges().forEach(g => groupTiers(g).forEach(t => {
+    if (!tierOk(g, t, s)) return;
+    if (g.stat === 'events') shelf.push(card({ svg: badgeSVG(g.shape, t.color, t.icon, 96), name: t.name, kind: '기간 한정 이벤트 배지', desc: t.note, ok: true },
+      'badge spc', `${badgeSVG(g.shape, t.color, t.icon)}<span>${esc(t.name)}</span><small>${esc(md(t.from))}~${esc(md(t.until))}</small>`));
+    else mine.push(card({ svg: badgeSVG(g.shape, t.color, t.icon, 96), name: t.name, kind: g.group, desc: t.note, story: g.story, ok: true },
+      'badge', `${badgeSVG(g.shape, t.color, t.icon)}<span>${esc(t.name)}</span>`));
+  }));
+  let html = '';
+  if (shelf.length) html += `<div class="b-h">✨ 특별 배지</div><div class="b-shelf">${shelf.join('')}</div>`;
+  html += `<div class="b-h">모은 배지</div>` + (mine.length
     ? `<div class="b-grid">${mine.join('')}</div>`
     : `<p class="b-empty">아직 모은 배지가 없어요. 아래 목표부터 하나씩 모아 봐요!</p>`);
   const WHAT = { days: '접속', solved: '채점', fixed: '극복', labs: '탐구', sections: '이용한 카드', places: '완료한 장소',
     streak: '최고 연속', missions: '성공한 미션', placeCount: '완료한 장소', both: '두 과목 중 적은 쪽', events: '기간 내 채점' };
-  const todayStr = new Date().toISOString().slice(0, 10);
   html += `<div class="b-h">다음 목표</div>` + visibleBadges().map(g => {
-    const tiers = groupTiers(g); if (!tiers.length) return '';
-    const v = statValue(s, g.stat), done = tiers.filter(t => tierOk(g, t, s)).length;
+    let tiers = groupTiers(g);
+    if (g.stat === 'events') tiers = tiers.filter(t => !tierOk(g, t, s) && t.from <= todayStr && t.until >= todayStr);   // 진행 중인 이벤트만
+    if (!tiers.length) return '';
+    const done = tiers.filter(t => tierOk(g, t, s)).length;
     let goal, pct, color;
     if (g.stat === 'places') {
       goal = done >= tiers.length ? '모두 모았어요 ✓' : `${WHAT.places} ${done} / ${tiers.length}곳`;
       pct = done / tiers.length * 100; color = '#ea580c';
     } else {
-      const open = g.stat === 'events' ? tiers.filter(t => !tierOk(g, t, s) && t.until >= todayStr) : tiers.filter(t => !tierOk(g, t, s));
-      const next = open[0], last = tiers[tiers.length - 1];
-      if (!next) { const all = tiers.every(t => tierOk(g, t, s)); goal = all ? '모두 모았어요 ✓' : '지금 진행 중인 이벤트가 없어요'; pct = all ? 100 : 0; color = last.color; }
+      const next = tiers.find(t => !tierOk(g, t, s)), last = tiers[tiers.length - 1];
+      if (!next) { goal = '모두 모았어요 ✓'; pct = 100; color = last.color; }
       else { const at = tierAt(g, next), nv = tierValue(g, next, s);
-        goal = `${WHAT[g.stat] || ''} ${nv} / ${at}${esc(g.unit)} · 다음 ${esc(next.icon)} ${esc(next.name)}` + (next.until ? ` (~${next.until.slice(5).replace('-', '/')})` : '');
+        goal = `${WHAT[g.stat] || ''} ${nv} / ${at}${esc(g.unit)} · 다음 ${esc(next.icon)} ${esc(next.name)}` + (next.until ? ` (~${esc(md(next.until))})` : '');
         pct = Math.min(100, nv / at * 100); color = next.color; }
     }
-    const minis = tiers.map(t => { const ok = tierOk(g, t, s), tip = `${t.icon} ${t.name} — ${t.note}${ok ? ' (받음)' : ''}`;
-      return `<button class="b-pip ${ok ? '' : 'off'}" title="${esc(tip)}" aria-label="${esc(tip)}" onclick="toast(this.title)">${badgeSVG(g.shape, t.color, t.icon)}</button>`; }).join('');
+    const minis = tiers.map(t => { const ok = tierOk(g, t, s), v = tierValue(g, t, s), at = tierAt(g, t);
+      const prog = ok ? '' : g.stat === 'places' ? '아직 미션을 다 끝내지 않았어요' : `지금 ${v} / ${at}${g.unit}`;
+      return card({ svg: badgeSVG(g.shape, t.color, t.icon, 96), name: t.name, kind: g.stat === 'events' ? '기간 한정 이벤트 배지' : g.group, desc: t.note, story: g.story, ok, prog },
+        `b-pip ${ok ? '' : 'off'}`, badgeSVG(g.shape, t.color, t.icon)); }).join('');
     return `<div class="b-row"><div class="b-top"><b>${esc(g.group)}</b><span class="b-nx">${goal}</span></div>
       <div class="b-bar"><i style="width:${pct.toFixed(1)}%;background:${color}"></i></div><div class="b-mini">${minis}</div></div>`;
   }).join('');
   return html;
+}
+function badgeCard(i) {
+  const o = (window._bInfo || [])[i]; if (!o) return;
+  document.getElementById('bcard')?.remove();
+  const el = document.createElement('div'); el.id = 'bcard'; el.className = 'overlay bcard-wrap';
+  el.onclick = e => { if (e.target === el || e.target.closest('.bc-x')) el.remove(); };
+  el.innerHTML = `<div class="modal bcard ${o.ok ? '' : 'off'}" role="dialog" aria-label="${esc(o.name)}">
+    <div class="bc-pic">${o.svg}</div>
+    <div class="bc-kind">${esc(o.kind)}</div>
+    <h3>${esc(o.name)}</h3>
+    ${o.desc ? `<p class="bc-desc">${esc(o.desc)}</p>` : ''}
+    ${o.story ? `<p class="bc-story">“${esc(o.story)}”</p>` : ''}
+    <p class="bc-st">${o.ok ? `✓ 받았어요${o.when ? ' · ' + esc(o.when) : ''}` : esc(o.prog || '아직 받지 않았어요')}</p>
+    <button class="btn btn-main bc-x">닫기</button></div>`;
+  document.body.appendChild(el);
 }
 
 function checkNewBadges(earned, awards) {
