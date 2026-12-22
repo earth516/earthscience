@@ -27,6 +27,8 @@ const SITE = {
      시뮬레이션·보고서 목록도 subject 가 '지구과학'인 항목은 수강생에게만 열려요. */
 const BASE = 'https://earth516.github.io/';
 const SECTIONS = [
+  { key: 'check', title: '공부하기',         icon: '✅', color: '#0f766e', desc: '개념 정리 → 세상과 연결 → OX 확인',
+    url: BASE + 'sj-hub/' },
   { key: 'int',   title: '통합과학 문제은행', icon: '🧪', color: '#65a30d', desc: '단원별 문제 풀이 · 체크 · 오답 노트',
     url: BASE + 'Integrated_test/', autoLogin: '통합과학' },
   { key: 'earth', title: '지구과학 문제은행', icon: '🌏', color: '#0284c7', desc: '성취기준·주제별 문제 풀이 · 오답 노트',
@@ -37,8 +39,6 @@ const SECTIONS = [
     list: 'labs', more: BASE + 'lab-reports/' },
   { key: 'tour',  title: '가상 지질 답사',   icon: '🗺️', color: '#c2410c', desc: '360° 사진으로 떠나는 지질 답사',
     url: BASE + 'geo_tour/' },
-  { key: 'check', title: '단원 점검',        icon: '✅', color: '#0f766e', desc: '개념 정리 → 세상과 연결 → OX 확인',
-    url: BASE + 'sj-hub/' },
 ];
 
 /* ④ 시뮬레이션 실험실 목록 (lab-reports 안의 시뮬레이션)

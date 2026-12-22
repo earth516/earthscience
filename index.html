@@ -117,6 +117,23 @@ header.top .brand,.link{white-space:nowrap}
 .bcard .bc-story{color:var(--ink3);font-size:13px;margin:0 0 10px}
 .bcard .bc-st{font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 14px}
 
+/* 배지 창 탭 · 랭킹 */
+.b-tabs{display:flex;gap:4px;flex:1}
+.b-tabs button{font-size:16px;font-weight:800;color:var(--ink3);padding:6px 12px;border-radius:999px;background:none;border:0}
+.b-tabs button span{font-weight:600;font-size:14px;margin-left:2px}
+.b-tabs button.on{color:var(--ink);background:var(--line)}
+.rk-me{display:flex;align-items:baseline;gap:10px;margin:10px 0 4px;padding:14px 16px;border-radius:14px;background:linear-gradient(180deg,#fff8e6,#fdf3d6);border:1px solid #f1d68a}
+.rk-me b{font-size:26px;font-weight:800}
+.rk-me span{font-size:13px;color:var(--ink2)}
+.rk{list-style:none;margin:0;padding:0}
+.rk li{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line)}
+.rk li .k{width:28px;text-align:center;font-weight:800;color:var(--ink2)}
+.rk li .nm{flex:1;font-weight:700}
+.rk li .nm em{font-style:normal;font-size:11px;color:#fff;background:var(--accent);border-radius:5px;padding:1px 6px;margin-left:4px}
+.rk li .n{font-weight:800}
+.rk li.me{background:#f0fdfa;border-radius:8px}
+.rk-note{font-size:12px;color:var(--ink3);margin:12px 0 0}
+
 /* 특별 배지 주기 */
 .aw-icons{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .aw-ic{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:20px;line-height:1;padding:0}
@@ -133,7 +150,7 @@ header.top .brand,.link{white-space:nowrap}
 
 /* ---------- 카드 ---------- */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:36px}
-.card{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;min-height:132px;transition:border-color .15s}
+.card{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;min-height:96px;transition:border-color .15s}
 .card:hover{border-color:var(--ink)}
 .card .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
@@ -161,7 +178,7 @@ header.top .brand,.link{white-space:nowrap}
 .sky-wrap .link{color:rgba(255,255,255,.72)}
 .sky-wrap .link:hover{color:#fff}
 .sky-wrap .who{color:#fff}
-.sky-wrap .hero{padding:52px 24px clamp(120px,14vw,190px)}
+.sky-wrap .hero{padding:40px 24px 40px}
 .sky-wrap .hero h1{color:#fff;text-shadow:0 2px 18px rgba(10,14,40,.5)}
 .sky-wrap .last{margin-top:22px;color:rgba(255,255,255,.9);text-shadow:0 1px 8px rgba(6,10,30,.8)}
 .sky-wrap .last span{color:rgba(255,255,255,.7)!important}
@@ -322,6 +339,7 @@ const LS_HUB = 'sj_hub_user';
 const EARTH = '지구과학';
 const bankKey = subj => 'sj_user_' + subj;           // 문제은행이 읽는 로그인 저장 이름
 const LOCK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+let badgeTab = 'mine', rankData = null, rankSent = -1;
 let user = null, home = null, tours = TOURS_FALLBACK.slice(), dashData = null;
 
 function toast(msg) {
@@ -534,7 +552,7 @@ function renderHome() {
   $('greet').textContent = `${user.name || user.id}${user.role === '교사' ? ' 선생님' : ''}, 안녕하세요`;
   const earned = earnedBadges(s), awards = home?.awards || [];
   $('bdg-n').textContent = loading ? '…' : earned.length + awards.length;
-  const open = document.getElementById('badge-sheet'); if (open) open.innerHTML = badgesHTML(s, awards);
+  const open = document.getElementById('badge-sheet'); if (open && badgeTab !== 'rank') open.innerHTML = badgesHTML(s, awards);
 
   const last = s.last;
   $('last').innerHTML = last ? `<div class="last">최근 · ${esc(last.label)} <span style="color:var(--ink3)">${esc(last.time)}</span><button onclick="continueLast()">이어서 하기 →</button></div>` : '';
@@ -546,7 +564,7 @@ function renderHome() {
   $('cards').innerHTML = SECTIONS.map(sec => {
     if (!secOpen(sec)) return `<div class="card locked" onclick="toast('지구과학 수강생에게만 열려요')">
       <div class="top"><span class="dot" style="background:var(--line2)"></span>${EARTH}</div>
-      <h3>${esc(sec.title)}</h3><p>${esc(sec.desc)}</p><span class="lock">${LOCK_SVG} 지구과학 수강자 전용</span></div>`;
+      <h3>${esc(sec.title)}</h3><span class="lock">${LOCK_SVG} 지구과학 수강자 전용</span></div>`;
     let meta = '';
     if (sec.list === 'sims') meta = `${SIMS.filter(i => canSee(i.subject)).length}개`;
     if (sec.list === 'labs') meta = `${LABS.filter(i => canSee(i.subject)).length}개`;
@@ -554,10 +572,10 @@ function renderHome() {
     if (sec.autoLogin) meta = SAME_SITE ? '자동 로그인' : '같은 학번·비번';
     return `<button class="card" style="--c:${sec.color}" onclick="openSection('${sec.key}')">
       <div class="top"><span class="dot"></span>${meta}</div>
-      <h3>${esc(sec.title)}</h3><p>${esc(sec.desc)}</p><span class="arr">→</span></button>`;
+      <h3>${esc(sec.title)}</h3><span class="arr">→</span></button>`;
   }).join('');
 
-  if (!loading) checkNewBadges(earned, awards);
+  if (!loading) { checkNewBadges(earned, awards); loadRank(false); }
 }
 
 /* 짧은 명언 — 로그인할 때마다 랜덤 (목록은 config.js 의 QUOTES) */
@@ -568,11 +586,38 @@ function showQuote() {
   $('quote').innerHTML = `“${esc(q.t)}”${q.a ? ` <span>— ${esc(q.a)}</span>` : ''}`;
 }
 
-function openBadges() {
+function openBadges(tab) {
+  badgeTab = tab || 'mine';
   const s = mergedStats(), awards = home?.awards || [], n = earnedBadges(s).length + awards.length;
   $('layer').innerHTML = `<div class="overlay" onclick="if(event.target===this)closeLayer()"><div class="sheet" role="dialog" aria-label="모은 배지">
-    <div class="sheet-h"><h3>모은 배지 <span style="color:var(--ink3);font-weight:600">${n}개</span></h3><button class="x" onclick="closeLayer()" aria-label="닫기">×</button></div>
-    <div class="sheet-b" id="badge-sheet">${badgesHTML(s, awards)}</div></div></div>`;
+    <div class="sheet-h"><div class="b-tabs" role="tablist">
+        <button role="tab" class="${badgeTab === 'mine' ? 'on' : ''}" onclick="openBadges('mine')">내 배지 <span>${n}</span></button>
+        <button role="tab" class="${badgeTab === 'rank' ? 'on' : ''}" onclick="openBadges('rank')">🏆 랭킹</button></div>
+      <button class="x" onclick="closeLayer()" aria-label="닫기">×</button></div>
+    <div class="sheet-b" id="badge-sheet">${badgeTab === 'rank' ? rankHTML() : badgesHTML(s, awards)}</div></div></div>`;
+  if (badgeTab === 'rank') loadRank(true);
+}
+/* 배지 랭킹 — 이름 가운데를 가린 전체 상위 10명 + 내 순위 */
+function rankHTML() {
+  if (!rankData) return '<p class="b-empty" style="padding:24px 0">랭킹을 불러오는 중…</p>';
+  const r = rankData, me = r.me;
+  const medal = k => k === 1 ? '🥇' : k === 2 ? '🥈' : k === 3 ? '🥉' : k;
+  return `<div class="rk-me">${me && me.rank ? `<b>${me.rank}위</b><span>전체 ${r.total}명 중 · 배지 ${me.n}개</span>`
+      : `<b>-</b><span>배지를 모으면 순위가 생겨요</span>`}</div>
+    <div class="b-h">전체 상위 10명</div>
+    ${r.top.length ? `<ol class="rk">${r.top.map(t => `<li class="${t.me ? 'me' : ''}"><span class="k">${medal(t.rank)}</span><span class="nm">${esc(t.name)}${t.me ? ' <em>나</em>' : ''}</span><span class="n">${t.n}개</span></li>`).join('')}</ol>`
+      : '<p class="b-empty">아직 배지를 모은 학생이 없어요.</p>'}
+    <p class="rk-note">배지 수는 각자 허브에 들어올 때 새로 반영돼요.</p>`;
+}
+async function loadRank(force) {
+  if (!user) return;
+  const n = earnedBadges(mergedStats()).length + (home?.awards || []).length;
+  if (!force && n === rankSent && rankData) return;
+  try {
+    const r = await api('rank', user.role === '교사' ? {} : { count: n });
+    if (r.ok) { rankData = r; rankSent = n; }
+  } catch (e) { /* 랭킹은 실패해도 조용히 넘어가요 */ }
+  const el = document.getElementById('badge-sheet'); if (el && badgeTab === 'rank') el.innerHTML = rankHTML();
 }
 
 function badgesHTML(s, awards) {
@@ -911,6 +956,16 @@ async function demoApi(req) {
     case 'changePw': if (String(req.newPw).length < 4 || req.newPw === req.id) return { ok: false, error: '4자 이상, 학번과 다르게 정해 주세요.' };
       s.pw = req.newPw; save(); return { ok: true };
     case 'resetPw': if (db.S[req.target]) { db.S[req.target].pw = ''; save(); } return { ok: true };
+    case 'rank': {
+      const mask = n => n.length <= 1 ? n : n.length === 2 ? n[0] + '*' : n[0] + '*'.repeat(n.length - 2) + n[n.length - 1];
+      const list = Object.keys(db.S).filter(id => db.S[id].role !== '교사').map(id => ({ id, name: db.S[id].name,
+        n: earnedFor({ earth: db.S[id].earth, stats: db.stats[id] || {} }).length + (db.awards[id] || []).length }));
+      list.sort((a, b) => b.n - a.n || a.id.localeCompare(b.id));
+      let rk = 0, pv = -1; list.forEach((r, i) => { if (r.n !== pv) { rk = i + 1; pv = r.n; } r.rank = rk; });
+      const me = list.find(r => r.id === req.id);
+      return { ok: true, total: list.length, me: me ? { rank: me.n ? me.rank : null, n: me.n } : null,
+        top: list.filter(r => r.n).slice(0, 10).map(r => ({ rank: r.rank, name: mask(r.name), n: r.n, me: r.id === req.id })) };
+    }
     case 'award': {
       if (s.role !== '교사') return { ok: false, error: '선생님만 할 수 있어요.' };
       const ids = (req.ids || []).filter(id => db.S[id]);
