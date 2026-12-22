@@ -99,6 +99,12 @@ header.top .brand,.link{white-space:nowrap}
 .b-pip svg{width:28px;height:28px;display:block}
 .b-pip.off svg{filter:grayscale(1);opacity:.25}
 
+/* 특별 배지 주기 */
+.aw-icons{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.aw-ic{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:20px;line-height:1;padding:0}
+.aw-ic.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset;background:#f0fdfa}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
 /* ---------- 공지 ---------- */
 .notices{margin-top:28px;border-top:1px solid var(--line)}
 .notice{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -228,6 +234,7 @@ tr:hover td{background:#faf8f3}
 .recent div{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
 .recent .tm{color:var(--ink3);width:78px;flex:none}
 .tag-e{font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;border-radius:5px;padding:1px 6px}
+.tag-i{font-size:11px;font-weight:700;color:#4d7c0f;background:#ecfccb;border-radius:5px;padding:1px 6px}
 
 footer{margin-top:72px}
 footer .wrap{padding-top:16px;padding-bottom:32px;font-size:13px;color:var(--ink3);display:flex;gap:14px;flex-wrap:wrap}
@@ -673,6 +680,7 @@ async function loadTours() {
    선생님 대시보드
    ========================================================= */
 let dashSort = { k: 'id', dir: 1 }, dashClass = '전체', dashQ = '';
+const dashPick = new Set();   // 배지를 줄 학생(학번)
 const classOf = id => /^\d{5}$/.test(id) ? `${id[0]}학년 ${+id.slice(1, 3)}반` : '기타';
 
 async function showDash() {
@@ -717,7 +725,8 @@ function earnedFor(st) {
 }
 function rowOf(st) {
   const s = st.stats || {}, earned = earnedFor(st);
-  return { id: st.id, name: st.name, cls: classOf(st.id), earth: st.earth ? 1 : 0, days: s.days || 0, lastDay: s.lastDay || '', last: s.last ? s.last.label : '',
+  const subjInt = !st.subj || /통합/.test(st.subj), subjs = [subjInt ? '통합과학' : '', st.earth ? '지구과학' : ''].filter(Boolean);
+  return { id: st.id, name: st.name, cls: classOf(st.id), earth: st.earth ? 1 : 0, subj: subjs.join(', '), subjs, days: s.days || 0, lastDay: s.lastDay || '', last: s.last ? s.last.label : '',
     int: s.solved?.int || 0, earthN: s.solved?.earth || 0, fixed: s.fixed || 0, tours: (s.toursDone || []).length, labs: (s.labs || []).length,
     badges: earned.length + (st.awards || 0), initialPw: st.initialPw };
 }
@@ -730,7 +739,7 @@ function renderDash() {
   list.sort((a, b) => (typeof a[k] === 'number' ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]), 'ko')) * dashSort.dir);
   window._dashList = list;
   const wk = d.week || {}, wmax = Math.max(1, ...Object.values(wk));
-  const cols = [['id', '학번', 'l'], ['name', '이름', 'l'], ['earth', '지구'], ['days', '접속일'], ['lastDay', '마지막 접속'], ['last', '최근 이동', 'l'], ['int', '통합 채점'], ['earthN', '지구 채점'], ['fixed', '오답 극복'], ['tours', '답사 완료'], ['labs', '탐구'], ['badges', '배지']];
+  const cols = [['id', '학번', 'l'], ['name', '이름', 'l'], ['subj', '과목'], ['days', '접속일'], ['lastDay', '마지막 접속'], ['last', '최근 이동', 'l'], ['int', '통합 채점'], ['earthN', '지구 채점'], ['fixed', '오답 극복'], ['tours', '답사 완료'], ['labs', '탐구'], ['badges', '배지']];
   $('dash').innerHTML = `
     <section class="hero" style="padding-bottom:0"><h1>대시보드</h1>
       <p style="color:var(--ink2);margin:6px 0 0;font-size:14px">통계는 ${esc(d.at || '')} 기준 · 3분마다 새로 계산해요.</p></section>
@@ -751,18 +760,55 @@ function renderDash() {
       <input placeholder="학번·이름 찾기" value="${esc(dashQ)}" oninput="dashQ=this.value.trim();renderDash();setTimeout(()=>{const i=document.querySelector('.tools input');i.focus();i.setSelectionRange(99,99)})">
       <span style="font-size:13px;color:var(--ink3)">${list.length}명</span>
       <div class="sp"></div>
+      <button class="btn btn-line" style="font-weight:800" onclick="openAward()" ${dashPick.size ? '' : 'disabled'} title="표에서 학생을 체크하면 눌러져요">🏆 배지 주기${dashPick.size ? ` (${dashPick.size}명)` : ''}</button>
       <button class="btn btn-line" onclick="dashCsv()">CSV 내려받기</button><span id="badge-save" style="font-size:12.5px;color:var(--ink3)">${esc(badgeSaveMsg)}</span>
       ${SHEET_URL ? `<a class="btn btn-line" href="${esc(SHEET_URL)}" target="_blank" rel="noopener" style="text-decoration:none">구글 시트</a>` : ''}
       <button class="btn btn-line" onclick="showDash()">새로고침</button>
     </div>
-    <div class="tbl-wrap"><table><thead><tr>${cols.map(([key, label, cls]) => `<th class="${cls || ''} ${dashSort.k === key ? 'sorted' : ''}" onclick="sortDash('${key}')">${label}${dashSort.k === key ? (dashSort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}<th>비밀번호</th></tr></thead>
+    <div class="tbl-wrap"><table><thead><tr><th><input type="checkbox" aria-label="보이는 학생 모두 선택" ${list.length && list.every(r => dashPick.has(r.id)) ? 'checked' : ''} onchange="pickAll(this.checked)"></th>${cols.map(([key, label, cls]) => `<th class="${cls || ''} ${dashSort.k === key ? 'sorted' : ''}" onclick="sortDash('${key}')">${label}${dashSort.k === key ? (dashSort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}<th>비밀번호</th></tr></thead>
       <tbody>${list.map((r, n) => `<tr>
-        <td class="l">${esc(r.id)}</td><td class="l"><b>${esc(r.name)}</b></td><td>${r.earth ? '<span class="tag-e">지구</span>' : ''}</td>
+        <td><input type="checkbox" aria-label="${esc(r.name)} 선택" ${dashPick.has(r.id) ? 'checked' : ''} onchange="pickOne('${esc(r.id)}', this.checked)"></td>
+        <td class="l">${esc(r.id)}</td><td class="l"><b>${esc(r.name)}</b></td><td style="white-space:nowrap">${r.subjs.map(x => `<span class="tag-${x === '지구과학' ? 'e' : 'i'}">${x}</span>`).join(' ')}</td>
         <td>${r.days}</td><td>${esc(r.lastDay.slice(5).replace('-', '/'))}</td>
         <td class="l" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${esc(r.last)}</td>
         <td>${r.int}</td><td>${r.earthN}</td><td>${r.fixed}</td><td>${r.tours}/${tours.length}</td><td>${r.labs}</td><td><b>${r.badges}</b></td>
         <td>${r.initialPw ? '<span style="color:var(--ink3);font-size:12px">처음 그대로</span>' : `<button class="mini" onclick="resetPw(${n})">학번으로 초기화</button>`}</td></tr>`).join('')}</tbody></table></div>`;
 }
+/* 선생님이 주는 특별 배지 — 체크한 학생에게 주면 허브 시트 '배지지급' 탭에 한 줄씩 기록돼요 */
+function pickOne(id, on) { on ? dashPick.add(id) : dashPick.delete(id); renderDash(); }
+function pickAll(on) { (window._dashList || []).forEach(r => on ? dashPick.add(r.id) : dashPick.delete(r.id)); renderDash(); }
+const AWARD_ICONS = ['🏆', '⭐', '🎖️', '🌟', '💡', '🔥', '🌍', '🪨', '🔭', '🧪', '📚', '👏'];
+let awardIcon = AWARD_ICONS[0];
+function openAward() {
+  if (!dashPick.size) return toast('먼저 표에서 학생을 체크해 주세요.');
+  const names = dashData.students.filter(st => dashPick.has(st.id)).map(st => st.name);
+  awardIcon = AWARD_ICONS[0];
+  $('layer').innerHTML = `<div class="overlay" onclick="if(event.target===this)closeLayer()">
+    <form class="modal" onsubmit="event.preventDefault();giveAward()">
+      <h3 style="margin:0 0 4px">🏆 특별 배지 주기</h3>
+      <p style="font-size:13px">${names.length}명: ${esc(names.slice(0, 8).join(', '))}${names.length > 8 ? ` 외 ${names.length - 8}명` : ''}</p>
+      <div class="field"><label for="aw-name">배지 이름</label><input id="aw-name" maxlength="20" placeholder="예) 발표왕, 실험 리더" required></div>
+      <div class="field"><label>아이콘</label><div class="aw-icons">${AWARD_ICONS.map(ic => `<button type="button" class="aw-ic ${ic === awardIcon ? 'on' : ''}" onclick="awardIcon='${ic}';document.querySelectorAll('.aw-ic').forEach(b=>b.classList.toggle('on',b.textContent==='${ic}'))">${ic}</button>`).join('')}</div></div>
+      <div class="field"><label for="aw-desc">설명 (학생에게 보여요 · 선택)</label><input id="aw-desc" maxlength="60" placeholder="예) 2학기 탐구 발표 우수"></div>
+      <div class="err" id="aw-err"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px">
+        <button type="button" class="btn btn-line" onclick="closeLayer()">취소</button>
+        <button class="btn btn-main" style="width:auto" id="aw-go">${names.length}명에게 주기</button></div>
+    </form></div>`;
+  setTimeout(() => $('aw-name').focus(), 50);
+}
+async function giveAward() {
+  const name = $('aw-name').value.trim(), desc = $('aw-desc').value.trim();
+  if (!name) return ($('aw-err').textContent = '배지 이름을 적어 주세요.');
+  $('aw-go').disabled = true; $('aw-go').textContent = '주는 중…';
+  try {
+    const r = await api('award', { ids: [...dashPick], name, icon: awardIcon, desc });
+    if (!r.ok) throw new Error(r.error || '실패');
+    closeLayer(); toast(`${awardIcon} ${name} 배지를 ${r.n}명에게 줬어요.`);
+    dashPick.clear(); showDash();
+  } catch (e) { $('aw-err').textContent = '배지를 주지 못했어요: ' + e.message; $('aw-go').disabled = false; $('aw-go').textContent = '다시 시도'; }
+}
+
 function sortDash(k) { dashSort = dashSort.k === k ? { k, dir: -dashSort.dir } : { k, dir: typeof rowOf(dashData.students[0] || { stats: {} })[k] === 'number' ? -1 : 1 }; renderDash(); }
 async function resetPw(n) {
   const r = window._dashList[n];
@@ -772,8 +818,8 @@ async function resetPw(n) {
   dashData.students.find(s => s.id === r.id).initialPw = true; renderDash(); toast('학번으로 초기화했어요.');
 }
 function dashCsv() {
-  const head = ['학번', '이름', '반', '지구과학', '접속일', '마지막 접속', '최근 이동', '통합 채점', '지구 채점', '오답 극복', '답사', '탐구', '배지'];
-  const lines = [head].concat(window._dashList.map(r => [r.id, r.name, r.cls, r.earth ? 'O' : '', r.days, r.lastDay, r.last, r.int, r.earthN, r.fixed, r.tours, r.labs, r.badges]));
+  const head = ['학번', '이름', '반', '과목', '접속일', '마지막 접속', '최근 이동', '통합 채점', '지구 채점', '오답 극복', '답사', '탐구', '배지'];
+  const lines = [head].concat(window._dashList.map(r => [r.id, r.name, r.cls, r.subj, r.days, r.lastDay, r.last, r.int, r.earthN, r.fixed, r.tours, r.labs, r.badges]));
   const csv = '\ufeff' + lines.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   a.download = `SJ_EarthScience_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
@@ -817,11 +863,17 @@ async function demoApi(req) {
     case 'changePw': if (String(req.newPw).length < 4 || req.newPw === req.id) return { ok: false, error: '4자 이상, 학번과 다르게 정해 주세요.' };
       s.pw = req.newPw; save(); return { ok: true };
     case 'resetPw': if (db.S[req.target]) { db.S[req.target].pw = ''; save(); } return { ok: true };
+    case 'award': {
+      if (s.role !== '교사') return { ok: false, error: '선생님만 할 수 있어요.' };
+      const ids = (req.ids || []).filter(id => db.S[id]);
+      ids.forEach(id => (db.awards[id] = db.awards[id] || []).push({ name: req.name, icon: req.icon || '🏆', desc: req.desc || '', date: '오늘' }));
+      save(); return { ok: true, n: ids.length };
+    }
     case 'dash':
       if (s.role !== '교사') return { ok: false, error: '선생님만 볼 수 있어요.' };
       return { ok: true, events: DEMO_EVENTS, at: '체험', today: 3, banks: { int: true, earth: true }, week: { int: 38, earth: 12, sim: 9, lab: 6, tour: 17, check: 9 },
         recent: db.log.slice(-10).reverse().map(l => ({ time: l.time.slice(-11, -3), id: l.id, name: l.name, kind: '이동', label: l.label })),
-        students: Object.keys(db.S).filter(id => db.S[id].role !== '교사').map(id => ({ id, name: db.S[id].name, earth: db.S[id].earth, initialPw: !db.S[id].pw, stats: db.stats[id], awards: 0 })) };
+        students: Object.keys(db.S).filter(id => db.S[id].role !== '교사').map(id => ({ id, name: db.S[id].name, earth: db.S[id].earth, subj: db.S[id].earth ? (id[0] === '2' ? '지구과학' : '통합과학, 지구과학') : '통합과학', initialPw: !db.S[id].pw, stats: db.stats[id], awards: (db.awards[id] || []).length, awardNames: (db.awards[id] || []).map(a => a.icon + ' ' + a.name) })) };
   }
   return { ok: false, error: '알 수 없는 요청' };
 }
