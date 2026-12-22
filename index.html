@@ -9,7 +9,7 @@
 <script src="config.js"></script>
 <style>
 :root{
-  --bg:#fbfaf7; --card:#fff; --ink:#1c2326; --ink2:#5d666b; --ink3:#9aa1a5; --line:#e8e4dc; --line2:#d9d3c7;
+  --bg:#f8efe4; --card:#fff; --ink:#1c2326; --ink2:#5d666b; --ink3:#9aa1a5; --line:#e8e4dc; --line2:#d9d3c7;
   --accent:#0f766e; --bad:#dc2626;
   --s1:#e3cf9f; --s2:#c9935d; --s3:#9a5f3d; --s4:#6f7d5c; --s5:#3e5a73;
 }
@@ -75,18 +75,18 @@ header.top .brand,.link{white-space:nowrap}
 .brow .list{display:flex;gap:6px;flex-wrap:wrap}
 .brow .nx{font-size:12px;color:var(--ink3);text-align:right}
 .badge{display:flex;flex-direction:column;align-items:center;width:62px}
-.badge svg{width:42px;height:42px;display:block}
+.badge svg,.badge .art,.badge .art-aw{width:42px;height:42px;display:block}
 .badge span{font-size:11px;color:var(--ink2);margin-top:2px;text-align:center;line-height:1.2}
-.badge.off svg{filter:grayscale(1);opacity:.22}
+.badge.off svg,.badge.off .art,.badge.off .art-aw{filter:grayscale(1);opacity:.22}
 .badge.off span{color:var(--ink3)}
 @media (max-width:640px){.brow{grid-template-columns:1fr;gap:6px}.brow .nx{text-align:left}}
 
 /* 배지 창: 모은 배지(크게) + 다음 목표(진행 막대) */
 .b-h{font-size:13px;font-weight:800;color:var(--ink2);margin:16px 0 10px}
 #badge-sheet .b-h:first-child{margin-top:6px}
-.b-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 6px}
+.b-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 6px}
 .b-grid .badge{width:auto}
-.b-grid .badge svg{width:52px;height:52px}
+.b-grid .badge svg,.b-grid .badge .art,.b-grid .badge .art-aw{width:64px;height:64px}
 .b-empty{color:var(--ink3);font-size:14px;margin:0 0 6px}
 .b-row{padding:12px 0;border-top:1px solid var(--line)}
 .b-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -96,21 +96,21 @@ header.top .brand,.link{white-space:nowrap}
 .b-bar i{display:block;height:100%;border-radius:99px;min-width:2px}
 .b-mini{display:flex;gap:3px;flex-wrap:wrap}
 .b-pip{padding:0;line-height:0;border:0;background:none;cursor:pointer}
-.b-pip svg{width:28px;height:28px;display:block}
-.b-pip.off svg{filter:grayscale(1);opacity:.25}
+.b-pip svg,.b-pip .art,.b-pip .art-aw{width:38px;height:38px;display:block}
+.b-pip.off svg,.b-pip.off .art,.b-pip.off .art-aw{filter:grayscale(1);opacity:.25}
 
 /* 특별 배지 진열대 · 배지 상세 카드 */
 .badge{background:none;border:0;padding:0;cursor:pointer;font:inherit}
 .badge small{font-size:10px;color:var(--ink3);margin-top:1px;line-height:1.2}
-.b-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;padding:14px 10px 12px;border-radius:14px;
+.b-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;padding:14px 10px 12px;border-radius:14px;
   background:linear-gradient(180deg,#fff8e6,#fdf3d6);border:1px solid #f1d68a;box-shadow:inset 0 -6px 0 rgba(180,130,20,.08)}
 .badge.spc{width:auto}
-.badge.spc svg{width:58px;height:58px;filter:drop-shadow(0 0 7px rgba(234,179,8,.55))}
+.badge.spc svg,.badge.spc .art,.badge.spc .art-aw{width:72px;height:72px;filter:drop-shadow(0 0 7px rgba(234,179,8,.55))}
 .badge.spc span{font-weight:700;color:var(--ink)}
 .bcard-wrap{z-index:60;align-items:center}
 .bcard{text-align:center;max-width:320px}
-.bcard .bc-pic svg{width:96px;height:96px;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
-.bcard.off .bc-pic svg{filter:grayscale(1);opacity:.35}
+.bcard .bc-pic svg,.bcard .bc-pic .art,.bcard .bc-pic .art-aw{width:128px;height:128px;margin:0 auto;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+.bcard.off .bc-pic svg,.bcard.off .bc-pic .art,.bcard.off .bc-pic .art-aw{filter:grayscale(1);opacity:.35}
 .bc-kind{font-size:12px;font-weight:700;color:var(--accent);margin:8px 0 2px}
 .bcard h3{margin:0 0 8px}
 .bcard .bc-desc{color:var(--ink);font-size:15px;margin:0 0 6px}
@@ -136,6 +136,13 @@ header.top .brand,.link{white-space:nowrap}
 .rk-at{font-size:12px;font-weight:600;color:var(--ink3)}
 .rk-note{font-size:12px;color:var(--ink3);margin:12px 0 0}
 
+/* 3D 그림 배지 */
+img.art{display:block;object-fit:contain;-webkit-user-drag:none}
+.art-aw{position:relative;display:inline-block;line-height:0}
+.art-aw img.art{width:100%;height:100%}
+.art-aw i{position:absolute;right:-2px;bottom:-2px;font-style:normal;font-size:.36em;line-height:1;background:#fff;border-radius:999px;padding:.12em;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.badge .art-aw{font-size:42px}.b-grid .badge .art-aw{font-size:64px}.badge.spc .art-aw{font-size:72px}.bcard .art-aw{font-size:128px}.celebrate .art-aw{font-size:140px}
+
 /* 특별 배지 주기 */
 .aw-icons{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .aw-ic{width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:#fff;font-size:20px;line-height:1;padding:0}
@@ -152,18 +159,24 @@ header.top .brand,.link{white-space:nowrap}
 
 /* ---------- 카드 ---------- */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:36px}
-.card{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;min-height:96px;transition:border-color .15s}
-.card:hover{border-color:var(--ink)}
-.card .top{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-.card h3{margin:12px 0 4px;font-size:17px;font-weight:800;letter-spacing:-.02em}
-.card p{margin:0;font-size:14px;color:var(--ink2);flex:1}
-.card .arr{position:absolute;right:20px;top:18px;color:var(--ink3);transition:transform .15s}
-.card:hover .arr{transform:translateX(3px);color:var(--ink)}
-.card.locked{background:transparent;border-style:dashed;border-color:var(--line2);cursor:default}
-.card.locked:hover{border-color:var(--line2)}
-.card.locked h3,.card.locked p{color:var(--ink3)}
-.lock{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink2);margin-top:10px}
+.card{position:relative;text-align:left;display:flex;align-items:center;gap:14px;padding:14px 44px 14px 14px;min-height:84px;
+  background:rgba(255,251,245,.8);border:1px solid rgba(214,180,140,.42);border-radius:18px;box-shadow:0 6px 20px -12px rgba(150,80,30,.35);
+  backdrop-filter:blur(6px);transition:transform .15s,box-shadow .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px -10px rgba(120,70,20,.35);border-color:color-mix(in srgb,var(--c) 45%,#eee3d3)}
+.card .ic{flex:none;width:58px;height:58px;display:grid;place-items:center;font-size:30px;line-height:1;transition:transform .2s}
+.card .ic img{width:58px;height:58px}
+.card:hover .ic{transform:scale(1.07) rotate(-3deg)}
+.card .tx{display:flex;flex-direction:column;min-width:0}
+.card h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.card .sub{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font-size:12.5px;color:#8b7f70}
+.card .arr{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#b9ab98;transition:transform .15s,color .15s}
+.card:hover .arr{transform:translate(3px,-50%);color:var(--c)}
+.card.locked{cursor:default;background:rgba(255,250,243,.5);box-shadow:none}
+.card.locked:hover{transform:none;box-shadow:none;border-color:rgba(214,180,140,.42)}
+.card.locked:hover .ic{transform:none}
+.card.locked .ic{filter:grayscale(1);opacity:.4}
+.card.locked h3{color:#a99d8d}
+.card.locked .sub{color:#8b7f70;font-weight:700}
 
 
 /* ---------- 노을 별하늘 (로그인 · 첫 화면 위쪽) ---------- */
@@ -171,6 +184,8 @@ header.top .brand,.link{white-space:nowrap}
 @media (max-width:700px){.sky-wrap{background-image:url(images/sky-sm.webp)}}
 .sky-wrap::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,10,30,.5) 0%,rgba(6,10,30,.15) 55%,rgba(6,10,30,0) 75%),linear-gradient(180deg,rgba(6,10,30,.45) 0%,rgba(6,10,30,0) 60%);pointer-events:none}
 #login.sky-wrap{background-position:center 80%}
+#sky-top::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:64px;background:linear-gradient(rgba(248,239,228,0),var(--bg));pointer-events:none}
+.notices,.notice{border-color:rgba(160,110,60,.18)}
 #login.sky-wrap::before{background:rgba(6,10,30,.15)}
 .sky-wrap>*{position:relative}
 #sky-top{border-bottom:1px solid var(--line)}
@@ -241,7 +256,7 @@ header.top .brand,.link{white-space:nowrap}
 .modal h3{margin:0 0 6px;font-size:19px;font-weight:800}
 .modal p{margin:0 0 18px;color:var(--ink2);font-size:14px}
 .celebrate{text-align:center}
-.celebrate svg{width:110px;height:110px;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.celebrate svg,.celebrate .art,.celebrate .art-aw{width:140px;height:140px;margin:0 auto;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 
 /* ---------- 대시보드 ---------- */
@@ -304,7 +319,7 @@ footer .wrap{padding-top:16px;padding-bottom:32px;font-size:13px;color:var(--ink
       <button id="dash-btn" class="link hidden" onclick="showDash()">대시보드</button>
       <span class="who" id="who"></span>
       <button class="bdg-btn hidden" id="bdg-btn" onclick="openBadges()" aria-label="모은 배지 보기">
-        <svg width="18" height="18" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bdgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#e59a3a"/></linearGradient></defs><polygon points="50,4 90,27 90,73 50,96 10,73 10,27" fill="url(#bdgG)" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><polygon points="50,30 56,44 71,45 59,55 63,70 50,62 37,70 41,55 29,45 44,44" fill="#fff"/></svg>
+        <img src="images/icons/special.webp" width="24" height="24" alt="" style="margin:-4px 0">
         <span id="bdg-n">0</span></button>
       <button class="link" onclick="openPw(false)">비밀번호 변경</button>
       <button class="link" onclick="logout()">로그아웃</button>
@@ -526,6 +541,14 @@ function earnedBadges(s) {
 
 /* 배지 그림 — 모양은 묶음마다, 색은 단계마다 */
 let bid = 0;
+/* 배지 그림 — config 의 img(그림 파일)가 있으면 그 그림을, 없으면 도형을 그려요 */
+const PLACE_IMGS = ['daebudo', 'gosu', 'chotdae', 'cheongok', 'jusang', 'suwolbong', 'sainam', 'seorak', 'chaeseok', 'taejongdae'];
+const artImg = (img, size) => `<img class="art" src="images/icons/${img}.webp" width="${size}" height="${size}" alt="" draggable="false">`;
+function badgeArt(g, t, size = 42) {
+  const img = t.img || (t.place && PLACE_IMGS.includes(t.place) ? t.place : '') || (g && g.stat === 'events' ? 'event' : '');
+  return img ? artImg(img, size) : badgeSVG(shapeOf(g || {}, t), t.color, t.icon, size);
+}
+const awardArt = (a, size = 42) => `<span class="art-aw">${artImg('special', size)}${a.icon && a.icon !== '🏆' ? `<i>${esc(a.icon)}</i>` : ''}</span>`;
 function badgeSVG(shape, color, icon, size = 42) {
   const id = 'g' + (++bid);
   const shapes = {
@@ -566,17 +589,16 @@ function renderHome() {
   $('notices').classList.toggle('hidden', !(home?.notices || []).length);
 
   $('cards').innerHTML = SECTIONS.map(sec => {
-    if (!secOpen(sec)) return `<div class="card locked" onclick="toast('지구과학 수강생에게만 열려요')">
-      <div class="top"><span class="dot" style="background:var(--line2)"></span>${EARTH}</div>
-      <h3>${esc(sec.title)}</h3><span class="lock">${LOCK_SVG} 지구과학 수강자 전용</span></div>`;
+    if (!secOpen(sec)) return `<div class="card locked" style="--c:${sec.color}" onclick="toast('지구과학 수강생에게만 열려요')">
+      <span class="ic">${sec.img ? artImg(sec.img, 52) : sec.icon}</span><span class="tx"><h3>${esc(sec.title)}</h3><span class="sub">${LOCK_SVG} 지구과학 수강자 전용</span></span></div>`;
     let meta = '';
-    if (sec.list === 'sims') meta = `${SIMS.filter(i => canSee(i.subject)).length}개`;
-    if (sec.list === 'labs') meta = `${LABS.filter(i => canSee(i.subject)).length}개`;
-    if (sec.list === 'tours') meta = `${s.tours.length} / ${tours.length} 다녀옴`;
+    if (sec.list === 'sims') meta = `시뮬레이션 ${SIMS.filter(i => canSee(i.subject)).length}개`;
+    if (sec.list === 'labs') meta = `보고서 ${LABS.filter(i => canSee(i.subject)).length}개`;
+    if (sec.key === 'tour') meta = `답사지 ${tours.length}곳`;
+    if (sec.key === 'check') meta = '단원별 개념 정리';
     if (sec.autoLogin) meta = SAME_SITE ? '자동 로그인' : '같은 학번·비번';
     return `<button class="card" style="--c:${sec.color}" onclick="openSection('${sec.key}')">
-      <div class="top"><span class="dot"></span>${meta}</div>
-      <h3>${esc(sec.title)}</h3><span class="arr">→</span></button>`;
+      <span class="ic">${sec.img ? artImg(sec.img, 52) : sec.icon}</span><span class="tx"><h3>${esc(sec.title)}</h3><span class="sub">${esc(meta)}</span></span><span class="arr">→</span></button>`;
   }).join('');
 
   if (!loading) { checkNewBadges(earned, awards); loadRank(false); }
@@ -632,14 +654,14 @@ function badgesHTML(s, awards) {
   const card = (o, cls, inner) => { info.push(o); return `<button type="button" class="${cls}" onclick="badgeCard(${info.length - 1})">${inner}</button>`; };
   const todayStr = new Date().toISOString().slice(0, 10);
   const shelf = [], mine = [];
-  awards.forEach(a => shelf.push(card({ svg: badgeSVG('star', '#eab308', a.icon, 96), name: a.name, kind: '선생님이 준 특별 배지', desc: a.desc, when: a.date, ok: true },
-    'badge spc', `${badgeSVG('star', '#eab308', a.icon)}<span>${esc(a.name)}</span><small>${esc(a.date || '')} 선생님</small>`)));
+  awards.forEach(a => shelf.push(card({ svg: awardArt(a, 96), name: a.name, kind: '선생님이 준 특별 배지', desc: a.desc, when: a.date, ok: true },
+    'badge spc', `${awardArt(a)}<span>${esc(a.name)}</span><small>${esc(a.date || '')} 선생님</small>`)));
   visibleBadges().forEach(g => groupTiers(g).forEach(t => {
     if (!tierOk(g, t, s)) return;
-    if (g.stat === 'events') shelf.push(card({ svg: badgeSVG(shapeOf(g, t), t.color, t.icon, 96), name: t.name, kind: '기간 한정 이벤트 배지', desc: t.note, ok: true },
-      'badge spc', `${badgeSVG(shapeOf(g, t), t.color, t.icon)}<span>${esc(t.name)}</span><small>${esc(md(t.from))}~${esc(md(t.until))}</small>`));
-    else mine.push(card({ svg: badgeSVG(shapeOf(g, t), t.color, t.icon, 96), name: t.name, kind: g.group, desc: t.note, story: g.story, ok: true },
-      'badge', `${badgeSVG(shapeOf(g, t), t.color, t.icon)}<span>${esc(t.name)}</span>`));
+    if (g.stat === 'events') shelf.push(card({ svg: badgeArt(g, t, 96), name: t.name, kind: '기간 한정 이벤트 배지', desc: t.note, ok: true },
+      'badge spc', `${badgeArt(g, t)}<span>${esc(t.name)}</span><small>${esc(md(t.from))}~${esc(md(t.until))}</small>`));
+    else mine.push(card({ svg: badgeArt(g, t, 96), name: t.name, kind: g.group, desc: t.note, story: g.story, ok: true },
+      'badge', `${badgeArt(g, t)}<span>${esc(t.name)}</span>`));
   }));
   let html = '';
   if (shelf.length) html += `<div class="b-h">✨ 특별 배지</div><div class="b-shelf">${shelf.join('')}</div>`;
@@ -667,8 +689,8 @@ function badgesHTML(s, awards) {
     }
     const minis = tiers.map(t => { const ok = tierOk(g, t, s), v = tierValue(g, t, s), at = tierAt(g, t);
       const prog = ok ? '' : t.place ? '아직 미션을 다 끝내지 않았어요' : `지금 ${v} / ${at}${t.stat === 'missions' ? '개' : g.unit}`;
-      return card({ svg: badgeSVG(shapeOf(g, t), t.color, t.icon, 96), name: t.name, kind: g.stat === 'events' ? '기간 한정 이벤트 배지' : g.group, desc: t.note, story: g.story, ok, prog },
-        `b-pip ${ok ? '' : 'off'}`, badgeSVG(shapeOf(g, t), t.color, t.icon)); }).join('');
+      return card({ svg: badgeArt(g, t, 96), name: t.name, kind: g.stat === 'events' ? '기간 한정 이벤트 배지' : g.group, desc: t.note, story: g.story, ok, prog },
+        `b-pip ${ok ? '' : 'off'}`, badgeArt(g, t)); }).join('');
     return `<div class="b-row"><div class="b-top"><b>${esc(g.group)}</b><span class="b-nx">${goal}</span></div>
       <div class="b-bar"><i style="width:${pct.toFixed(1)}%;background:${color}"></i></div><div class="b-mini">${minis}</div></div>`;
   }).join('');
@@ -699,7 +721,7 @@ function checkNewBadges(earned, awards) {
   lsSet(key, ids);
   if (!fresh.length && !freshAw.length) return;
   const b = fresh[fresh.length - 1];
-  const pic = b ? badgeSVG(shapeOf(b.g, b.t), b.t.color, b.t.icon, 110) : badgeSVG('star', '#eab308', freshAw[0].icon, 110);
+  const pic = b ? badgeArt(b.g, b.t, 110) : awardArt(freshAw[0], 110);
   const title = b ? b.t.name : freshAw[0].name, sub = b ? `${b.g.group} · ${b.t.note}` : (freshAw[0].desc || '선생님이 준 특별 배지');
   const more = fresh.length + freshAw.length - 1;
   setTimeout(() => {

@@ -27,17 +27,17 @@ const SITE = {
      시뮬레이션·보고서 목록도 subject 가 '지구과학'인 항목은 수강생에게만 열려요. */
 const BASE = 'https://earth516.github.io/';
 const SECTIONS = [
-  { key: 'check', title: '공부하기',         icon: '✅', color: '#0f766e', desc: '개념 정리 → 세상과 연결 → OX 확인',
+  { key: 'check', img: 'study', title: '공부하기',         icon: '✅', color: '#0f766e', desc: '개념 정리 → 세상과 연결 → OX 확인',
     url: BASE + 'sj-hub/' },
-  { key: 'int',   title: '통합과학 문제은행', icon: '🧪', color: '#65a30d', desc: '단원별 문제 풀이 · 체크 · 오답 노트',
+  { key: 'int', img: 'int',   title: '통합과학 문제은행', icon: '🧪', color: '#65a30d', desc: '단원별 문제 풀이 · 체크 · 오답 노트',
     url: BASE + 'Integrated_test/', autoLogin: '통합과학' },
-  { key: 'earth', title: '지구과학 문제은행', icon: '🌏', color: '#0284c7', desc: '성취기준·주제별 문제 풀이 · 오답 노트',
+  { key: 'earth', img: 'earth', title: '지구과학 문제은행', icon: '🌏', color: '#0284c7', desc: '성취기준·주제별 문제 풀이 · 오답 노트',
     url: BASE + 'Earth_Test/', autoLogin: '지구과학', subject: '지구과학' },
-  { key: 'sim',   title: '시뮬레이션 실험실', icon: '🌀', color: '#7c3aed', desc: '직접 조작하며 원리를 찾는 시뮬레이션',
+  { key: 'sim', img: 'sim',   title: '시뮬레이션 실험실', icon: '🌀', color: '#7c3aed', desc: '직접 조작하며 원리를 찾는 시뮬레이션',
     list: 'sims' },
-  { key: 'lab',   title: '실험·활동 보고서', icon: '📋', color: '#d97706', desc: '실험하고 보고서로 정리하기',
+  { key: 'lab', img: 'lab',   title: '실험·활동 보고서', icon: '📋', color: '#d97706', desc: '실험하고 보고서로 정리하기',
     list: 'labs', more: BASE + 'lab-reports/' },
-  { key: 'tour',  title: '가상 지질 답사',   icon: '🗺️', color: '#c2410c', desc: '360° 사진으로 떠나는 지질 답사',
+  { key: 'tour', img: 'tour',  title: '가상 지질 답사',   icon: '🗺️', color: '#c2410c', desc: '360° 사진으로 떠나는 지질 답사',
     url: BASE + 'geo_tour/' },
 ];
 
@@ -105,45 +105,46 @@ const TOURS_FALLBACK = [
      (가상 답사 묶음의 extra 에서) missions = 성공한 답사 미션 수, placeCount = 완료한 장소 수 ('all' = 장소 전부)
      events : 기간 한정 이벤트 — 배지 목록은 허브 시트 '이벤트' 탭에서 만들어요
    tiers 의 at 숫자만 바꾸면 기준이 바뀌어요. */
+/* img: images/icons/ 안의 그림 이름 (없으면 기본 도형으로 그려요). 장소 배지는 장소 id 와 같은 이름의 그림을 써요. */
 const BADGES = [
   { group: '꾸준함', stat: 'days', unit: '일', shape: 'hex',
     story: '매일 조금씩 자라는 광물 결정처럼',
     tiers: [
-      { at: 3,  name: '석영',     icon: '🤍', color: '#94a3b8', note: '3일 접속' },
-      { at: 7,  name: '형석',     icon: '💚', color: '#10b981', note: '7일 접속' },
-      { at: 15, name: '자수정',   icon: '💜', color: '#8b5cf6', note: '15일 접속' },
-      { at: 30, name: '다이아몬드', icon: '💎', color: '#06b6d4', note: '30일 접속' },
+      { at: 3,  name: '석영', img: 'quartz',     icon: '🤍', color: '#94a3b8', note: '3일 접속' },
+      { at: 7,  name: '형석', img: 'fluorite',     icon: '💚', color: '#10b981', note: '7일 접속' },
+      { at: 15, name: '자수정', img: 'amethyst',   icon: '💜', color: '#8b5cf6', note: '15일 접속' },
+      { at: 30, name: '다이아몬드', img: 'diamond', icon: '💎', color: '#06b6d4', note: '30일 접속' },
     ]},
   { group: '문제풀이', stat: 'solved', unit: '문항', shape: 'circle',
     story: '풀수록 더 먼 우주로',
     tiers: [
-      { at: 30,  name: '달 탐사자',   icon: '🌙', color: '#a3a3a3', note: '30문항 채점' },
-      { at: 100, name: '지구 관측자', icon: '🌍', color: '#0ea5e9', note: '100문항 채점' },
-      { at: 300, name: '행성 탐험가', icon: '🪐', color: '#f59e0b', note: '300문항 채점' },
-      { at: 600, name: '항성 마스터', icon: '☀️', color: '#ef4444', note: '600문항 채점' },
+      { at: 30,  name: '달 탐사자', img: 'moon',   icon: '🌙', color: '#a3a3a3', note: '30문항 채점' },
+      { at: 100, name: '지구 관측자', img: 'earthp', icon: '🌍', color: '#0ea5e9', note: '100문항 채점' },
+      { at: 300, name: '행성 탐험가', img: 'planet', icon: '🪐', color: '#f59e0b', note: '300문항 채점' },
+      { at: 600, name: '항성 마스터', img: 'sun', icon: '☀️', color: '#ef4444', note: '600문항 채점' },
     ]},
   { group: '가상 답사', stat: 'places', unit: '곳', shape: 'pin',
     story: '장소마다 미션을 모두 성공하면 그 장소 배지',
     tiers: [],   // ← 장소 배지 10개는 답사 사이트 tours/index.json 의 badge 에서 자동으로 만들어요
     extra: [     // ← 같은 묶음에 들어가는 답사 배지 (stat 이 따로 있어요)
-      { stat: 'missions',   at: 20,    name: '노두 관찰자', icon: '🔍', color: '#fb923c', shape: 'circle', note: '답사 미션 20개 성공' },
-      { stat: 'missions',   at: 40,    name: '지층 기록자', icon: '📝', color: '#ea580c', shape: 'circle', note: '답사 미션 40개 성공' },
-      { stat: 'missions',   at: 60,    name: '지질 조사관', icon: '🗺️', color: '#9a3412', shape: 'circle', note: '답사 미션 60개 성공' },
-      { stat: 'placeCount', at: 'all', name: '국가지질공원 마스터', icon: '🧭', color: '#0f766e', shape: 'globe', note: '답사 장소 10곳 모두 미션 완료' },
+      { stat: 'missions',   at: 20,    name: '노두 관찰자', img: 'mission20', icon: '🔍', color: '#fb923c', shape: 'circle', note: '답사 미션 20개 성공' },
+      { stat: 'missions',   at: 40,    name: '지층 기록자', img: 'mission40', icon: '📝', color: '#ea580c', shape: 'circle', note: '답사 미션 40개 성공' },
+      { stat: 'missions',   at: 60,    name: '지질 조사관', img: 'mission60', icon: '🗺️', color: '#9a3412', shape: 'circle', note: '답사 미션 60개 성공' },
+      { stat: 'placeCount', at: 'all', name: '국가지질공원 마스터', img: 'complete', icon: '🧭', color: '#0f766e', shape: 'globe', note: '답사 장소 10곳 모두 미션 완료' },
     ]},
   { group: '연속 접속', stat: 'streak', unit: '일', shape: 'circle',
     story: '달이 차오르듯 하루하루 이어 가기',
     tiers: [
-      { at: 3,  name: '초승달', icon: '🌒', color: '#a5b4fc', note: '3일 연속 접속' },
-      { at: 7,  name: '상현달', icon: '🌓', color: '#6366f1', note: '7일 연속 접속' },
-      { at: 14, name: '보름달', icon: '🌕', color: '#f59e0b', note: '14일 연속 접속' },
+      { at: 3,  name: '초승달', img: 'crescent', icon: '🌒', color: '#a5b4fc', note: '3일 연속 접속' },
+      { at: 7,  name: '상현달', img: 'halfmoon', icon: '🌓', color: '#6366f1', note: '7일 연속 접속' },
+      { at: 14, name: '보름달', img: 'fullmoon', icon: '🌕', color: '#f59e0b', note: '14일 연속 접속' },
     ]},
   { group: '탐구', stat: 'labs', unit: '개', shape: 'flask',
     story: '직접 해 보며 찾는 원리',
     tiers: [
-      { at: 1,  name: '실험 새내기', icon: '🔬', color: '#a78bfa', note: '시뮬레이션·실험 1개' },
-      { at: 5,  name: '탐구가',     icon: '⚗️', color: '#7c3aed', note: '시뮬레이션·실험 5개' },
-      { at: 10, name: '실험실 마스터', icon: '🏅', color: '#5b21b6', note: '시뮬레이션·실험 10개' },
+      { at: 1,  name: '실험 새내기', img: 'microscope', icon: '🔬', color: '#a78bfa', note: '시뮬레이션·실험 1개' },
+      { at: 5,  name: '탐구가', img: 'flasks',     icon: '⚗️', color: '#7c3aed', note: '시뮬레이션·실험 5개' },
+      { at: 10, name: '실험실 마스터', img: 'labtrophy', icon: '🏅', color: '#5b21b6', note: '시뮬레이션·실험 10개' },
     ]},
   { group: '이벤트', stat: 'events', unit: '문항', shape: 'star',
     story: '기간 한정! 정해진 기간에 목표 문항',
