@@ -132,6 +132,8 @@ header.top .brand,.link{white-space:nowrap}
 .rk li .nm em{font-style:normal;font-size:11px;color:#fff;background:var(--accent);border-radius:5px;padding:1px 6px;margin-left:4px}
 .rk li .n{font-weight:800}
 .rk li.me{background:#f0fdfa;border-radius:8px}
+.rk-h{display:flex;justify-content:space-between;align-items:baseline}
+.rk-at{font-size:12px;font-weight:600;color:var(--ink3)}
 .rk-note{font-size:12px;color:var(--ink3);margin:12px 0 0}
 
 /* 특별 배지 주기 */
@@ -500,20 +502,22 @@ function statValue(s, stat) {
     streak: s.streak || 0, missions: s.missions || 0, placeCount: (s.toursDone || []).length,
     both: Math.min(s.solved?.int || 0, s.solved?.earth || 0) }[stat] || 0;
 }
-const tierAt = (g, t) => t.at === 'all' ? (g.stat === 'tours' || g.stat === 'placeCount' ? tours.length : openSections().length) : t.at;
+const tierAt = (g, t) => t.at === 'all' ? ((t.stat || g.stat) === 'tours' || (t.stat || g.stat) === 'placeCount' ? tours.length : openSections().length) : t.at;
 let EVENTS = [];   // 허브 시트 '이벤트' 탭 (서버가 home·dash 와 함께 보내 줘요)
 const visibleBadges = () => BADGES.filter(g => canSee(g.subject));
 /* 묶음 g 의 배지 t 에 대해 '지금 값' — 이벤트는 배지마다 따로 세요 */
-const tierValue = (g, t, s) => g.stat === 'events' ? (s.eventSolved?.[t.key] || 0) : statValue(s, g.stat);
+const tierValue = (g, t, s) => g.stat === 'events' ? (s.eventSolved?.[t.key] || 0) : statValue(s, t.stat || g.stat);
+const shapeOf = (g, t) => t.shape || g.shape;
 /* 가상 답사 배지는 장소마다 하나 — 목록은 답사 사이트의 tours/index.json (badge: {name, icon, color}) */
 function groupTiers(g) {
   if (g.stat === 'events') return EVENTS.map(e => ({ key: e.name, at: e.target, name: e.name, icon: e.icon || '⏳', color: '#db2777',
     note: `${e.start.slice(5).replace('-', '/')}~${e.end.slice(5).replace('-', '/')} 동안 ${e.target}문항 채점`, from: e.start, until: e.end }));
   if (g.stat !== 'places') return g.tiers;
+  const extra = g.extra || [];
   return tours.map(t => ({ place: t.id, name: t.badge?.name || String(t.title || t.id).replace(/\s*지질\s*답사\s*$/, ''),
-    icon: t.badge?.icon || '🧭', color: t.badge?.color || '#ea580c', note: (t.title || t.id) + ' 미션 완료' }));
+    icon: t.badge?.icon || '🧭', color: t.badge?.color || '#ea580c', note: (t.title || t.id) + ' 미션 완료' })).concat(extra);
 }
-const tierOk = (g, t, s) => g.stat === 'places' ? (s.toursDone || []).includes(t.place) : tierValue(g, t, s) >= tierAt(g, t);
+const tierOk = (g, t, s) => t.place ? (s.toursDone || []).includes(t.place) : tierValue(g, t, s) >= tierAt(g, t);
 function earnedBadges(s) {
   const out = [];
   visibleBadges().forEach(g => groupTiers(g).forEach(t => { if (tierOk(g, t, s)) out.push({ g, t, id: g.group + ':' + (t.place || t.name) }); }));
@@ -604,10 +608,10 @@ function rankHTML() {
   const medal = k => k === 1 ? '🥇' : k === 2 ? '🥈' : k === 3 ? '🥉' : k;
   return `<div class="rk-me">${me && me.rank ? `<b>${me.rank}위</b><span>전체 ${r.total}명 중 · 배지 ${me.n}개</span>`
       : `<b>-</b><span>배지를 모으면 순위가 생겨요</span>`}</div>
-    <div class="b-h">전체 상위 10명</div>
+    <div class="b-h rk-h"><span>전체 상위 10명</span>${r.at ? `<span class="rk-at">🕐 ${esc(r.at)} 기준</span>` : ''}</div>
     ${r.top.length ? `<ol class="rk">${r.top.map(t => `<li class="${t.me ? 'me' : ''}"><span class="k">${medal(t.rank)}</span><span class="nm">${esc(t.name)}${t.me ? ' <em>나</em>' : ''}</span><span class="n">${t.n}개</span></li>`).join('')}</ol>`
       : '<p class="b-empty">아직 배지를 모은 학생이 없어요.</p>'}
-    <p class="rk-note">배지 수는 각자 허브에 들어올 때 새로 반영돼요.</p>`;
+    <p class="rk-note">랭킹은 1시간마다 새로 계산돼요. 내 배지 수는 허브에 들어올 때 바로 반영돼요.</p>`;
 }
 async function loadRank(force) {
   if (!user) return;
@@ -632,10 +636,10 @@ function badgesHTML(s, awards) {
     'badge spc', `${badgeSVG('star', '#eab308', a.icon)}<span>${esc(a.name)}</span><small>${esc(a.date || '')} 선생님</small>`)));
   visibleBadges().forEach(g => groupTiers(g).forEach(t => {
     if (!tierOk(g, t, s)) return;
-    if (g.stat === 'events') shelf.push(card({ svg: badgeSVG(g.shape, t.color, t.icon, 96), name: t.name, kind: '기간 한정 이벤트 배지', desc: t.note, ok: true },
-      'badge spc', `${badgeSVG(g.shape, t.color, t.icon)}<span>${esc(t.name)}</span><small>${esc(md(t.from))}~${esc(md(t.until))}</small>`));
-    else mine.push(card({ svg: badgeSVG(g.shape, t.color, t.icon, 96), name: t.name, kind: g.group, desc: t.note, story: g.story, ok: true },
-      'badge', `${badgeSVG(g.shape, t.color, t.icon)}<span>${esc(t.name)}</span>`));
+    if (g.stat === 'events') shelf.push(card({ svg: badgeSVG(shapeOf(g, t), t.color, t.icon, 96), name: t.name, kind: '기간 한정 이벤트 배지', desc: t.note, ok: true },
+      'badge spc', `${badgeSVG(shapeOf(g, t), t.color, t.icon)}<span>${esc(t.name)}</span><small>${esc(md(t.from))}~${esc(md(t.until))}</small>`));
+    else mine.push(card({ svg: badgeSVG(shapeOf(g, t), t.color, t.icon, 96), name: t.name, kind: g.group, desc: t.note, story: g.story, ok: true },
+      'badge', `${badgeSVG(shapeOf(g, t), t.color, t.icon)}<span>${esc(t.name)}</span>`));
   }));
   let html = '';
   if (shelf.length) html += `<div class="b-h">✨ 특별 배지</div><div class="b-shelf">${shelf.join('')}</div>`;
@@ -651,8 +655,9 @@ function badgesHTML(s, awards) {
     const done = tiers.filter(t => tierOk(g, t, s)).length;
     let goal, pct, color;
     if (g.stat === 'places') {
-      goal = done >= tiers.length ? '모두 모았어요 ✓' : `${WHAT.places} ${done} / ${tiers.length}곳`;
-      pct = done / tiers.length * 100; color = '#ea580c';
+      const pl = tiers.filter(t => t.place), pd = pl.filter(t => tierOk(g, t, s)).length;
+      goal = done >= tiers.length ? '모두 모았어요 ✓' : `${WHAT.places} ${pd} / ${pl.length}곳 · 성공한 미션 ${statValue(s, 'missions')}개`;
+      pct = pl.length ? pd / pl.length * 100 : 0; color = '#ea580c';
     } else {
       const next = tiers.find(t => !tierOk(g, t, s)), last = tiers[tiers.length - 1];
       if (!next) { goal = '모두 모았어요 ✓'; pct = 100; color = last.color; }
@@ -661,9 +666,9 @@ function badgesHTML(s, awards) {
         pct = Math.min(100, nv / at * 100); color = next.color; }
     }
     const minis = tiers.map(t => { const ok = tierOk(g, t, s), v = tierValue(g, t, s), at = tierAt(g, t);
-      const prog = ok ? '' : g.stat === 'places' ? '아직 미션을 다 끝내지 않았어요' : `지금 ${v} / ${at}${g.unit}`;
-      return card({ svg: badgeSVG(g.shape, t.color, t.icon, 96), name: t.name, kind: g.stat === 'events' ? '기간 한정 이벤트 배지' : g.group, desc: t.note, story: g.story, ok, prog },
-        `b-pip ${ok ? '' : 'off'}`, badgeSVG(g.shape, t.color, t.icon)); }).join('');
+      const prog = ok ? '' : t.place ? '아직 미션을 다 끝내지 않았어요' : `지금 ${v} / ${at}${t.stat === 'missions' ? '개' : g.unit}`;
+      return card({ svg: badgeSVG(shapeOf(g, t), t.color, t.icon, 96), name: t.name, kind: g.stat === 'events' ? '기간 한정 이벤트 배지' : g.group, desc: t.note, story: g.story, ok, prog },
+        `b-pip ${ok ? '' : 'off'}`, badgeSVG(shapeOf(g, t), t.color, t.icon)); }).join('');
     return `<div class="b-row"><div class="b-top"><b>${esc(g.group)}</b><span class="b-nx">${goal}</span></div>
       <div class="b-bar"><i style="width:${pct.toFixed(1)}%;background:${color}"></i></div><div class="b-mini">${minis}</div></div>`;
   }).join('');
@@ -694,7 +699,7 @@ function checkNewBadges(earned, awards) {
   lsSet(key, ids);
   if (!fresh.length && !freshAw.length) return;
   const b = fresh[fresh.length - 1];
-  const pic = b ? badgeSVG(b.g.shape, b.t.color, b.t.icon, 110) : badgeSVG('star', '#eab308', freshAw[0].icon, 110);
+  const pic = b ? badgeSVG(shapeOf(b.g, b.t), b.t.color, b.t.icon, 110) : badgeSVG('star', '#eab308', freshAw[0].icon, 110);
   const title = b ? b.t.name : freshAw[0].name, sub = b ? `${b.g.group} · ${b.t.note}` : (freshAw[0].desc || '선생님이 준 특별 배지');
   const more = fresh.length + freshAw.length - 1;
   setTimeout(() => {
@@ -805,7 +810,9 @@ async function saveBadgeSheet(d) {
   if (DEMO) { badgeSaveMsg = '체험 모드라 시트에는 저장하지 않아요.'; return showBadgeSaveMsg(); }
   badgeSaveMsg = "시트 '배지현황' 탭에 저장하는 중…"; showBadgeSaveMsg();
   try {
-    const r = await api('saveBadges', badgeTable(d));
+    const rules = BADGES.filter(g => g.stat !== 'events').map(g => ({ group: g.group, stat: g.stat, subject: g.subject || '',
+      tiers: groupTiers(g).map(t => t.place ? { place: t.place } : { at: tierAt(g, t), stat: t.stat || '' }) }));
+    const r = await api('saveBadges', Object.assign(badgeTable(d), { rules }));
     badgeSaveMsg = r.ok ? `시트 '배지현황' 탭에 모든 배지를 저장했어요 (${r.at})` : '배지현황 저장 실패: ' + (r.error || '');
   } catch (e) { badgeSaveMsg = '배지현황 저장 실패: ' + e.message; }
   showBadgeSaveMsg();
@@ -963,7 +970,7 @@ async function demoApi(req) {
       list.sort((a, b) => b.n - a.n || a.id.localeCompare(b.id));
       let rk = 0, pv = -1; list.forEach((r, i) => { if (r.n !== pv) { rk = i + 1; pv = r.n; } r.rank = rk; });
       const me = list.find(r => r.id === req.id);
-      return { ok: true, total: list.length, me: me ? { rank: me.n ? me.rank : null, n: me.n } : null,
+      return { ok: true, total: list.length, at: '12월 22일 23시 00분', me: me ? { rank: me.n ? me.rank : null, n: me.n } : null,
         top: list.filter(r => r.n).slice(0, 10).map(r => ({ rank: r.rank, name: mask(r.name), n: r.n, me: r.id === req.id })) };
     }
     case 'award': {

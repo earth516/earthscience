@@ -102,9 +102,7 @@ const TOURS_FALLBACK = [
      places : 가상 답사 장소별 배지 (답사 사이트에서 장소 미션을 모두 성공하면)
      labs   : 들어가 본 시뮬레이션·실험 보고서 수
      streak : 가장 길게 '연달아' 접속한 날 수
-     missions : 성공한 답사 미션 수
-     placeCount : 미션을 모두 끝낸 답사 장소 수 ('all' = 장소 전부)
-     both   : 통합·지구 문제은행 중 '적게 푼 쪽' 문항 수 (subject:'지구과학' → 지구과학 수강생만)
+     (가상 답사 묶음의 extra 에서) missions = 성공한 답사 미션 수, placeCount = 완료한 장소 수 ('all' = 장소 전부)
      events : 기간 한정 이벤트 — 배지 목록은 허브 시트 '이벤트' 탭에서 만들어요
    tiers 의 at 숫자만 바꾸면 기준이 바뀌어요. */
 const BADGES = [
@@ -126,18 +124,12 @@ const BADGES = [
     ]},
   { group: '가상 답사', stat: 'places', unit: '곳', shape: 'pin',
     story: '장소마다 미션을 모두 성공하면 그 장소 배지',
-    tiers: [] },   // ← 장소 목록은 답사 사이트 tours/index.json 의 badge 에서 자동으로 만들어요
-  { group: '답사 미션', stat: 'missions', unit: '개', shape: 'pin',
-    story: '노두 하나하나를 꼼꼼히',
-    tiers: [
-      { at: 20, name: '노두 관찰자', icon: '🔍', color: '#fb923c', note: '답사 미션 20개 성공' },
-      { at: 40, name: '지층 기록자', icon: '📝', color: '#ea580c', note: '답사 미션 40개 성공' },
-      { at: 60, name: '지질 조사관', icon: '🗺️', color: '#9a3412', note: '답사 미션 60개 성공' },
-    ]},
-  { group: '답사 완주', stat: 'placeCount', unit: '곳', shape: 'globe',
-    story: '모든 답사 장소를 끝까지',
-    tiers: [
-      { at: 'all', name: '국가지질공원 마스터', icon: '🧭', color: '#0f766e', note: '답사 장소 모두 미션 완료' },
+    tiers: [],   // ← 장소 배지 10개는 답사 사이트 tours/index.json 의 badge 에서 자동으로 만들어요
+    extra: [     // ← 같은 묶음에 들어가는 답사 배지 (stat 이 따로 있어요)
+      { stat: 'missions',   at: 20,    name: '노두 관찰자', icon: '🔍', color: '#fb923c', shape: 'circle', note: '답사 미션 20개 성공' },
+      { stat: 'missions',   at: 40,    name: '지층 기록자', icon: '📝', color: '#ea580c', shape: 'circle', note: '답사 미션 40개 성공' },
+      { stat: 'missions',   at: 60,    name: '지질 조사관', icon: '🗺️', color: '#9a3412', shape: 'circle', note: '답사 미션 60개 성공' },
+      { stat: 'placeCount', at: 'all', name: '국가지질공원 마스터', icon: '🧭', color: '#0f766e', shape: 'globe', note: '답사 장소 10곳 모두 미션 완료' },
     ]},
   { group: '연속 접속', stat: 'streak', unit: '일', shape: 'circle',
     story: '달이 차오르듯 하루하루 이어 가기',
@@ -152,11 +144,6 @@ const BADGES = [
       { at: 1,  name: '실험 새내기', icon: '🔬', color: '#a78bfa', note: '시뮬레이션·실험 1개' },
       { at: 5,  name: '탐구가',     icon: '⚗️', color: '#7c3aed', note: '시뮬레이션·실험 5개' },
       { at: 10, name: '실험실 마스터', icon: '🏅', color: '#5b21b6', note: '시뮬레이션·실험 10개' },
-    ]},
-  { group: '두 과목', stat: 'both', unit: '문항', shape: 'shield', subject: '지구과학',
-    story: '통합과학과 지구과학을 잇는 사람',
-    tiers: [
-      { at: 30, name: '지구계 연결자', icon: '🔗', color: '#0891b2', note: '통합·지구 문제를 각각 30문항 채점' },
     ]},
   { group: '이벤트', stat: 'events', unit: '문항', shape: 'star',
     story: '기간 한정! 정해진 기간에 목표 문항',
