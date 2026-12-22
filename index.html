@@ -295,7 +295,8 @@ async function api(action, extra = {}) {
 }
 
 /* 과목: 학생명단 '과목' 칸에 지구과학이 있으면 지구과학 항목이 열려요. 선생님은 모두 열려요. */
-const canSee = subject => !subject || subject !== EARTH || user?.role === '교사' || !!user?.earth;
+let badgeFor = null;   // 대시보드에서 다른 학생의 배지를 계산할 때 그 학생 기준({earth})으로 봐요
+const canSee = subject => !subject || subject !== EARTH || (badgeFor ? !!badgeFor.earth : (user?.role === '교사' || !!user?.earth));
 const secOpen = sec => {
   if (!canSee(sec.subject)) return false;
   if (sec.list === 'sims') return SIMS.some(i => canSee(i.subject));
@@ -633,12 +634,42 @@ async function showDash() {
   try {
     const r = await api('dash');
     if (!r.ok) throw new Error(r.error);
-    dashData = r; renderDash();
+    dashData = r; renderDash(); saveBadgeSheet(r);
   } catch (e) { $('dash').innerHTML = `<p class="warn-box">대시보드를 불러오지 못했어요: ${esc(e.message)}</p>`; }
 }
 
+/* 대시보드를 열 때마다 학생별로 받은 배지를 모두 시트 '배지현황' 탭에 저장해요 */
+let badgeSaveMsg = '';
+function badgeTable(d) {
+  const cols = [];   // { g, t }
+  BADGES.forEach(g => groupTiers(g).forEach(t => cols.push({ g, t })));
+  const gRow = ['', '', '', ''], nRow = ['학번', '이름', '반', '배지 수'];
+  cols.forEach((c, i) => { gRow.push(i === 0 || cols[i - 1].g !== c.g ? c.g.group : ''); nRow.push(`${c.t.icon} ${c.t.name}`); });
+  gRow.push('특별'); nRow.push('특별 배지');
+  const rows = d.students.slice().sort((a, b) => a.id.localeCompare(b.id)).map(st => {
+    const got = new Set(earnedFor(st).map(b => b.id)), names = st.awardNames || [];
+    const marks = cols.map(c => got.has(c.g.group + ':' + (c.t.place || c.t.name)) ? '🏅' : '');
+    return [st.id, st.name, st.cls || classOf(st.id), got.size + names.length, ...marks, names.join(', ')];
+  });
+  return { head: [gRow, nRow], rows };
+}
+async function saveBadgeSheet(d) {
+  if (DEMO) { badgeSaveMsg = '체험 모드라 시트에는 저장하지 않아요.'; return showBadgeSaveMsg(); }
+  badgeSaveMsg = "시트 '배지현황' 탭에 저장하는 중…"; showBadgeSaveMsg();
+  try {
+    const r = await api('saveBadges', badgeTable(d));
+    badgeSaveMsg = r.ok ? `시트 '배지현황' 탭에 모든 배지를 저장했어요 (${r.at})` : '배지현황 저장 실패: ' + (r.error || '');
+  } catch (e) { badgeSaveMsg = '배지현황 저장 실패: ' + e.message; }
+  showBadgeSaveMsg();
+}
+function showBadgeSaveMsg() { const el = document.getElementById('badge-save'); if (el) el.textContent = badgeSaveMsg; }
+
+function earnedFor(st) {
+  badgeFor = { earth: !!st.earth };
+  try { return earnedBadges(st.stats || {}); } finally { badgeFor = null; }
+}
 function rowOf(st) {
-  const s = st.stats || {}, earned = earnedBadges(s);
+  const s = st.stats || {}, earned = earnedFor(st);
   return { id: st.id, name: st.name, cls: classOf(st.id), earth: st.earth ? 1 : 0, days: s.days || 0, lastDay: s.lastDay || '', last: s.last ? s.last.label : '',
     int: s.solved?.int || 0, earthN: s.solved?.earth || 0, fixed: s.fixed || 0, tours: (s.toursDone || []).length, labs: (s.labs || []).length,
     badges: earned.length + (st.awards || 0), initialPw: st.initialPw };
@@ -673,7 +704,7 @@ function renderDash() {
       <input placeholder="학번·이름 찾기" value="${esc(dashQ)}" oninput="dashQ=this.value.trim();renderDash();setTimeout(()=>{const i=document.querySelector('.tools input');i.focus();i.setSelectionRange(99,99)})">
       <span style="font-size:13px;color:var(--ink3)">${list.length}명</span>
       <div class="sp"></div>
-      <button class="btn btn-line" onclick="dashCsv()">CSV 내려받기</button>
+      <button class="btn btn-line" onclick="dashCsv()">CSV 내려받기</button><span id="badge-save" style="font-size:12.5px;color:var(--ink3)">${esc(badgeSaveMsg)}</span>
       ${SHEET_URL ? `<a class="btn btn-line" href="${esc(SHEET_URL)}" target="_blank" rel="noopener" style="text-decoration:none">구글 시트</a>` : ''}
       <button class="btn btn-line" onclick="showDash()">새로고침</button>
     </div>
