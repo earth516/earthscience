@@ -99,10 +99,8 @@ const TOURS_FALLBACK = [
    stat(무엇을 세나요?)
      days   : 서로 다른 날 접속한 일수 (허브 + 문제은행)
      solved : 문제은행에서 채점한 문항 수 (같은 문항은 한 번만, 두 과목 합)
-     fixed  : 틀렸던 문항을 다시 풀어 맞힌 수 (오답 극복)
      places : 가상 답사 장소별 배지 (답사 사이트에서 장소 미션을 모두 성공하면)
      labs   : 들어가 본 시뮬레이션·실험 보고서 수
-     sections : 이용해 본 카드 종류 수 ('all' = 카드 전부)
    tiers 의 at 숫자만 바꾸면 기준이 바뀌어요. */
 const BADGES = [
   { group: '꾸준함', stat: 'days', unit: '일', shape: 'hex',

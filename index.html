@@ -332,7 +332,8 @@ function shareLogin(pw) {
   SECTIONS.filter(s => s.autoLogin).forEach(s => {
     const cur = lsGet(bankKey(s.autoLogin));
     if (cur && cur.id && cur.id !== user.id) { lsSet('sj_data_' + s.autoLogin, null); lsSet(bankKey(s.autoLogin), null); }
-    if (pw && canSee(s.subject)) lsSet(bankKey(s.autoLogin), { id: user.id, pw, name: user.name });
+    if (!canSee(s.subject)) { lsSet(bankKey(s.autoLogin), null); return; }   // 수강하지 않는 과목: 예전에 남은 로그인도 지워요
+    if (pw) lsSet(bankKey(s.autoLogin), { id: user.id, pw, name: user.name });
   });
 }
 function unshareLogin() { if (!SAME_SITE) return; SECTIONS.filter(s => s.autoLogin).forEach(s => lsSet(bankKey(s.autoLogin), null)); }
