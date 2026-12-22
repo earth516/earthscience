@@ -361,7 +361,7 @@ async function doLogin() {
     user = { id: r.id || id, name: r.name, role: r.role, earth: !!r.earth, token: r.token };
     if (!r.token) user.pw = pw;                       // (토큰을 못 받은 경우에만 예전 방식)
     lsSet(LS_HUB, user); shareLogin(pw);
-    home = r; enterApp();
+    home = r; if (Array.isArray(r.events)) EVENTS = r.events; enterApp();
     if (r.mustChange) openPw(true);
   } catch (e) {
     user = null;
@@ -381,7 +381,7 @@ async function resume() {
     const r = await api('home');
     if (!r.ok) { if (r.code === 'auth') return logout(r.error); throw new Error(r.error); }
     if ('earth' in r) { user.earth = !!r.earth; lsSet(LS_HUB, user); }
-    home = r; shareLogin(); renderHome();
+    home = r; if (Array.isArray(r.events)) EVENTS = r.events; shareLogin(); renderHome();
   } catch (e) { toast('기록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.'); }
 }
 
@@ -453,19 +453,27 @@ function statValue(s, stat) {
   const keys = openSections().map(x => x.key);
   return { days: s.days || 0, solved: (s.solved?.int || 0) + (s.solved?.earth || 0), fixed: s.fixed || 0,
     tours: (s.tours || []).length, places: (s.toursDone || []).length, labs: (s.labs || []).length,
-    sections: (s.sections || []).filter(k => keys.includes(k)).length }[stat] || 0;
+    sections: (s.sections || []).filter(k => keys.includes(k)).length,
+    streak: s.streak || 0, missions: s.missions || 0, placeCount: (s.toursDone || []).length,
+    both: Math.min(s.solved?.int || 0, s.solved?.earth || 0) }[stat] || 0;
 }
-const tierAt = (g, t) => t.at === 'all' ? (g.stat === 'tours' ? tours.length : openSections().length) : t.at;
+const tierAt = (g, t) => t.at === 'all' ? (g.stat === 'tours' || g.stat === 'placeCount' ? tours.length : openSections().length) : t.at;
+let EVENTS = [];   // 허브 시트 '이벤트' 탭 (서버가 home·dash 와 함께 보내 줘요)
+const visibleBadges = () => BADGES.filter(g => canSee(g.subject));
+/* 묶음 g 의 배지 t 에 대해 '지금 값' — 이벤트는 배지마다 따로 세요 */
+const tierValue = (g, t, s) => g.stat === 'events' ? (s.eventSolved?.[t.key] || 0) : statValue(s, g.stat);
 /* 가상 답사 배지는 장소마다 하나 — 목록은 답사 사이트의 tours/index.json (badge: {name, icon, color}) */
 function groupTiers(g) {
+  if (g.stat === 'events') return EVENTS.map(e => ({ key: e.name, at: e.target, name: e.name, icon: e.icon || '⏳', color: '#db2777',
+    note: `${e.start.slice(5).replace('-', '/')}~${e.end.slice(5).replace('-', '/')} 동안 ${e.target}문항 채점`, until: e.end }));
   if (g.stat !== 'places') return g.tiers;
   return tours.map(t => ({ place: t.id, name: t.badge?.name || String(t.title || t.id).replace(/\s*지질\s*답사\s*$/, ''),
     icon: t.badge?.icon || '🧭', color: t.badge?.color || '#ea580c', note: (t.title || t.id) + ' 미션 완료' }));
 }
-const tierOk = (g, t, s) => g.stat === 'places' ? (s.toursDone || []).includes(t.place) : statValue(s, g.stat) >= tierAt(g, t);
+const tierOk = (g, t, s) => g.stat === 'places' ? (s.toursDone || []).includes(t.place) : tierValue(g, t, s) >= tierAt(g, t);
 function earnedBadges(s) {
   const out = [];
-  BADGES.forEach(g => groupTiers(g).forEach(t => { if (tierOk(g, t, s)) out.push({ g, t, id: g.group + ':' + (t.place || t.name) }); }));
+  visibleBadges().forEach(g => groupTiers(g).forEach(t => { if (tierOk(g, t, s)) out.push({ g, t, id: g.group + ':' + (t.place || t.name) }); }));
   return out;
 }
 
@@ -545,14 +553,16 @@ function openBadges() {
 function badgesHTML(s, awards) {
   /* 위: 모은 배지만 크게 · 아래: 묶음마다 '다음 목표' 한 줄 + 진행 막대 + 작은 배지 줄 */
   const mine = [];
-  BADGES.forEach(g => groupTiers(g).forEach(t => { if (tierOk(g, t, s)) mine.push(
+  visibleBadges().forEach(g => groupTiers(g).forEach(t => { if (tierOk(g, t, s)) mine.push(
     `<div class="badge" title="${esc(t.note)}">${badgeSVG(g.shape, t.color, t.icon)}<span>${esc(t.name)}</span></div>`); }));
   awards.forEach(a => mine.push(`<div class="badge" title="${esc(a.desc || '선생님이 준 배지')}">${badgeSVG('star', '#eab308', a.icon)}<span>${esc(a.name)}</span></div>`));
   let html = `<div class="b-h">모은 배지</div>` + (mine.length
     ? `<div class="b-grid">${mine.join('')}</div>`
     : `<p class="b-empty">아직 모은 배지가 없어요. 아래 목표부터 하나씩 모아 봐요!</p>`);
-  const WHAT = { days: '접속', solved: '채점', fixed: '극복', labs: '탐구', sections: '이용한 카드', places: '완료한 장소' };
-  html += `<div class="b-h">다음 목표</div>` + BADGES.map(g => {
+  const WHAT = { days: '접속', solved: '채점', fixed: '극복', labs: '탐구', sections: '이용한 카드', places: '완료한 장소',
+    streak: '최고 연속', missions: '성공한 미션', placeCount: '완료한 장소', both: '두 과목 중 적은 쪽', events: '기간 내 채점' };
+  const todayStr = new Date().toISOString().slice(0, 10);
+  html += `<div class="b-h">다음 목표</div>` + visibleBadges().map(g => {
     const tiers = groupTiers(g); if (!tiers.length) return '';
     const v = statValue(s, g.stat), done = tiers.filter(t => tierOk(g, t, s)).length;
     let goal, pct, color;
@@ -560,9 +570,12 @@ function badgesHTML(s, awards) {
       goal = done >= tiers.length ? '모두 모았어요 ✓' : `${WHAT.places} ${done} / ${tiers.length}곳`;
       pct = done / tiers.length * 100; color = '#ea580c';
     } else {
-      const next = tiers.find(t => !tierOk(g, t, s)), last = tiers[tiers.length - 1];
-      if (!next) { goal = '모두 모았어요 ✓'; pct = 100; color = last.color; }
-      else { const at = tierAt(g, next); goal = `${WHAT[g.stat] || ''} ${v} / ${at}${esc(g.unit)} · 다음 ${esc(next.icon)} ${esc(next.name)}`; pct = Math.min(100, v / at * 100); color = next.color; }
+      const open = g.stat === 'events' ? tiers.filter(t => !tierOk(g, t, s) && t.until >= todayStr) : tiers.filter(t => !tierOk(g, t, s));
+      const next = open[0], last = tiers[tiers.length - 1];
+      if (!next) { const all = tiers.every(t => tierOk(g, t, s)); goal = all ? '모두 모았어요 ✓' : '지금 진행 중인 이벤트가 없어요'; pct = all ? 100 : 0; color = last.color; }
+      else { const at = tierAt(g, next), nv = tierValue(g, next, s);
+        goal = `${WHAT[g.stat] || ''} ${nv} / ${at}${esc(g.unit)} · 다음 ${esc(next.icon)} ${esc(next.name)}` + (next.until ? ` (~${next.until.slice(5).replace('-', '/')})` : '');
+        pct = Math.min(100, nv / at * 100); color = next.color; }
     }
     const minis = tiers.map(t => { const ok = tierOk(g, t, s), tip = `${t.icon} ${t.name} — ${t.note}${ok ? ' (받음)' : ''}`;
       return `<button class="b-pip ${ok ? '' : 'off'}" title="${esc(tip)}" aria-label="${esc(tip)}" onclick="toast(this.title)">${badgeSVG(g.shape, t.color, t.icon)}</button>`; }).join('');
@@ -668,7 +681,7 @@ async function showDash() {
   try {
     const r = await api('dash');
     if (!r.ok) throw new Error(r.error);
-    dashData = r; renderDash(); saveBadgeSheet(r);
+    dashData = r; if (Array.isArray(r.events)) EVENTS = r.events; renderDash(); saveBadgeSheet(r);
   } catch (e) { $('dash').innerHTML = `<p class="warn-box">대시보드를 불러오지 못했어요: ${esc(e.message)}</p>`; }
 }
 
@@ -780,6 +793,7 @@ function demoDb() {
     stats[id] = { days: i === 0 ? 3 : r(1) % 25, lastDay: '2026-12-1' + (i % 9), solved: { int: r(2) * 2, earth: earth ? r(3) * 2 : 0 },
       fixed: r(4) % 20, tours: [], toursDone: TOURS_FALLBACK.slice(0, i === 0 ? 1 : r(5) % 7).map(t => t.id),
       labs: LABS.slice(5, 5 + (i % 3)).map(x => 'lab:' + x.id), sections: ['int', 'tour'],
+      streak: [3, 8, 1, 15, 5, 2, 7, 4][i % 8], missions: r(6) % 70, eventSolved: { '기말 대비 특공대': r(7) % 60 },
       last: i === 0 ? { label: '대부도 방아머리 지질 답사', section: 'tour', target: 'tour:daebudo', time: '12/18 14:20' } : null };
   });
   S.teacher = { name: SITE.teacher || '선생님', pw: '1234', role: '교사' };
@@ -792,7 +806,8 @@ async function demoApi(req) {
   if (!s) return { ok: false, code: 'auth', error: '등록되지 않은 학번이에요. (체험: 10101~10105, 20106~20108, teacher)' };
   const real = s.pw || req.id;
   if (real !== req.pw) return { ok: false, code: 'auth', error: '비밀번호가 맞지 않아요.' };
-  const home = () => ({ ok: true, earth: !!s.earth, stats: db.stats[req.id] || null, awards: db.awards[req.id] || [],
+  const DEMO_EVENTS = [{ name: '기말 대비 특공대', start: '2026-12-01', end: '2027-12-31', target: 50, icon: '⏳' }];
+  const home = () => ({ ok: true, earth: !!s.earth, events: DEMO_EVENTS, stats: db.stats[req.id] || null, awards: db.awards[req.id] || [],
     notices: [{ date: '12월 20일', title: '허브가 열렸어요', body: '문제은행·답사는 처음 한 번 같은 학번·비밀번호로 로그인해요.', link: '' }] });
   const save = () => lsSet('sj_hub_demo2', db);
   switch (req.action) {
@@ -804,7 +819,7 @@ async function demoApi(req) {
     case 'resetPw': if (db.S[req.target]) { db.S[req.target].pw = ''; save(); } return { ok: true };
     case 'dash':
       if (s.role !== '교사') return { ok: false, error: '선생님만 볼 수 있어요.' };
-      return { ok: true, at: '체험', today: 3, banks: { int: true, earth: true }, week: { int: 38, earth: 12, sim: 9, lab: 6, tour: 17, check: 9 },
+      return { ok: true, events: DEMO_EVENTS, at: '체험', today: 3, banks: { int: true, earth: true }, week: { int: 38, earth: 12, sim: 9, lab: 6, tour: 17, check: 9 },
         recent: db.log.slice(-10).reverse().map(l => ({ time: l.time.slice(-11, -3), id: l.id, name: l.name, kind: '이동', label: l.label })),
         students: Object.keys(db.S).filter(id => db.S[id].role !== '교사').map(id => ({ id, name: db.S[id].name, earth: db.S[id].earth, initialPw: !db.S[id].pw, stats: db.stats[id], awards: 0 })) };
   }

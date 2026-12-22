@@ -101,6 +101,11 @@ const TOURS_FALLBACK = [
      solved : 문제은행에서 채점한 문항 수 (같은 문항은 한 번만, 두 과목 합)
      places : 가상 답사 장소별 배지 (답사 사이트에서 장소 미션을 모두 성공하면)
      labs   : 들어가 본 시뮬레이션·실험 보고서 수
+     streak : 가장 길게 '연달아' 접속한 날 수
+     missions : 성공한 답사 미션 수
+     placeCount : 미션을 모두 끝낸 답사 장소 수 ('all' = 장소 전부)
+     both   : 통합·지구 문제은행 중 '적게 푼 쪽' 문항 수 (subject:'지구과학' → 지구과학 수강생만)
+     events : 기간 한정 이벤트 — 배지 목록은 허브 시트 '이벤트' 탭에서 만들어요
    tiers 의 at 숫자만 바꾸면 기준이 바뀌어요. */
 const BADGES = [
   { group: '꾸준함', stat: 'days', unit: '일', shape: 'hex',
@@ -122,6 +127,25 @@ const BADGES = [
   { group: '가상 답사', stat: 'places', unit: '곳', shape: 'pin',
     story: '장소마다 미션을 모두 성공하면 그 장소 배지',
     tiers: [] },   // ← 장소 목록은 답사 사이트 tours/index.json 의 badge 에서 자동으로 만들어요
+  { group: '답사 미션', stat: 'missions', unit: '개', shape: 'pin',
+    story: '노두 하나하나를 꼼꼼히',
+    tiers: [
+      { at: 20, name: '노두 관찰자', icon: '🔍', color: '#fb923c', note: '답사 미션 20개 성공' },
+      { at: 40, name: '지층 기록자', icon: '📝', color: '#ea580c', note: '답사 미션 40개 성공' },
+      { at: 60, name: '지질 조사관', icon: '🗺️', color: '#9a3412', note: '답사 미션 60개 성공' },
+    ]},
+  { group: '답사 완주', stat: 'placeCount', unit: '곳', shape: 'globe',
+    story: '모든 답사 장소를 끝까지',
+    tiers: [
+      { at: 'all', name: '국가지질공원 마스터', icon: '🧭', color: '#0f766e', note: '답사 장소 모두 미션 완료' },
+    ]},
+  { group: '연속 접속', stat: 'streak', unit: '일', shape: 'circle',
+    story: '달이 차오르듯 하루하루 이어 가기',
+    tiers: [
+      { at: 3,  name: '초승달', icon: '🌒', color: '#a5b4fc', note: '3일 연속 접속' },
+      { at: 7,  name: '상현달', icon: '🌓', color: '#6366f1', note: '7일 연속 접속' },
+      { at: 14, name: '보름달', icon: '🌕', color: '#f59e0b', note: '14일 연속 접속' },
+    ]},
   { group: '탐구', stat: 'labs', unit: '개', shape: 'flask',
     story: '직접 해 보며 찾는 원리',
     tiers: [
@@ -129,6 +153,14 @@ const BADGES = [
       { at: 5,  name: '탐구가',     icon: '⚗️', color: '#7c3aed', note: '시뮬레이션·실험 5개' },
       { at: 10, name: '실험실 마스터', icon: '🏅', color: '#5b21b6', note: '시뮬레이션·실험 10개' },
     ]},
+  { group: '두 과목', stat: 'both', unit: '문항', shape: 'shield', subject: '지구과학',
+    story: '통합과학과 지구과학을 잇는 사람',
+    tiers: [
+      { at: 30, name: '지구계 연결자', icon: '🔗', color: '#0891b2', note: '통합·지구 문제를 각각 30문항 채점' },
+    ]},
+  { group: '이벤트', stat: 'events', unit: '문항', shape: 'star',
+    story: '기간 한정! 정해진 기간에 목표 문항',
+    tiers: [] },   // ← 허브 시트 '이벤트' 탭: 이름 | 시작 | 끝 | 목표 문항 | 아이콘
 ];
 
 /* ⑧ 인사말 아래 짧은 명언 — 로그인할 때마다 하나씩 랜덤으로 보여요. 자유롭게 더하거나 빼세요. */
