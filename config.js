@@ -121,14 +121,6 @@ const BADGES = [
       { at: 300, name: '행성 탐험가', icon: '🪐', color: '#f59e0b', note: '300문항 채점' },
       { at: 600, name: '항성 마스터', icon: '☀️', color: '#ef4444', note: '600문항 채점' },
     ]},
-  { group: '오답 극복', stat: 'fixed', unit: '문항', shape: 'shield',
-    story: '압력을 받을수록 단단해지는 변성암처럼',
-    tiers: [
-      { at: 3,  name: '셰일',   icon: '🪨', color: '#78716c', note: '오답 3문항 극복' },
-      { at: 10, name: '점판암', icon: '🔷', color: '#475569', note: '오답 10문항 극복' },
-      { at: 30, name: '편암',   icon: '✨', color: '#0d9488', note: '오답 30문항 극복' },
-      { at: 60, name: '편마암', icon: '🏔️', color: '#be123c', note: '오답 60문항 극복' },
-    ]},
   { group: '가상 답사', stat: 'places', unit: '곳', shape: 'pin',
     story: '장소마다 미션을 모두 성공하면 그 장소 배지',
     tiers: [] },   // ← 장소 목록은 답사 사이트 tours/index.json 의 badge 에서 자동으로 만들어요
@@ -138,11 +130,6 @@ const BADGES = [
       { at: 1,  name: '실험 새내기', icon: '🔬', color: '#a78bfa', note: '시뮬레이션·실험 1개' },
       { at: 5,  name: '탐구가',     icon: '⚗️', color: '#7c3aed', note: '시뮬레이션·실험 5개' },
       { at: 10, name: '실험실 마스터', icon: '🏅', color: '#5b21b6', note: '시뮬레이션·실험 10개' },
-    ]},
-  { group: '골고루', stat: 'sections', unit: '곳', shape: 'globe',
-    story: '지권·수권·기권을 모두 아는 사람',
-    tiers: [
-      { at: 'all', name: '지구 시스템 탐험가', icon: '🌐', color: '#0f766e', note: '모든 카드 이용' },
     ]},
 ];
 

@@ -81,6 +81,24 @@ header.top .brand,.link{white-space:nowrap}
 .badge.off span{color:var(--ink3)}
 @media (max-width:640px){.brow{grid-template-columns:1fr;gap:6px}.brow .nx{text-align:left}}
 
+/* 배지 창: 모은 배지(크게) + 다음 목표(진행 막대) */
+.b-h{font-size:13px;font-weight:800;color:var(--ink2);margin:16px 0 10px}
+#badge-sheet .b-h:first-child{margin-top:6px}
+.b-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:12px 6px}
+.b-grid .badge{width:auto}
+.b-grid .badge svg{width:52px;height:52px}
+.b-empty{color:var(--ink3);font-size:14px;margin:0 0 6px}
+.b-row{padding:12px 0;border-top:1px solid var(--line)}
+.b-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.b-top b{font-size:14px;white-space:nowrap}
+.b-nx{font-size:12.5px;color:var(--ink2);text-align:right}
+.b-bar{height:6px;background:var(--line);border-radius:99px;margin:8px 0 9px;overflow:hidden}
+.b-bar i{display:block;height:100%;border-radius:99px;min-width:2px}
+.b-mini{display:flex;gap:3px;flex-wrap:wrap}
+.b-pip{padding:0;line-height:0;border:0;background:none;cursor:pointer}
+.b-pip svg{width:28px;height:28px;display:block}
+.b-pip.off svg{filter:grayscale(1);opacity:.25}
+
 /* ---------- 공지 ---------- */
 .notices{margin-top:28px;border-top:1px solid var(--line)}
 .notice{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -524,17 +542,32 @@ function openBadges() {
 }
 
 function badgesHTML(s, awards) {
-  let html = BADGES.map(g => {
-    const v = statValue(s, g.stat), tiers = groupTiers(g);
-    const next = g.stat === 'places' ? null : tiers.find(t => v < tierAt(g, t));
-    const doneN = tiers.filter(t => tierOk(g, t, s)).length;
-    return `<div class="brow"><span class="g">${esc(g.group)}</span>
-      <div class="list">${tiers.map(t => { const ok = tierOk(g, t, s);
-        return `<div class="badge ${ok ? '' : 'off'}" title="${esc(t.note)}">${badgeSVG(g.shape, t.color, t.icon)}<span>${esc(t.name)}</span></div>`; }).join('')}</div>
-      <span class="nx">${g.stat === 'places' ? `${doneN} / ${tiers.length}곳 미션 완료` : next ? `${esc(next.name)}까지 ${tierAt(g, next) - v}${esc(g.unit)}` : '모두 모음'}</span></div>`;
+  /* 위: 모은 배지만 크게 · 아래: 묶음마다 '다음 목표' 한 줄 + 진행 막대 + 작은 배지 줄 */
+  const mine = [];
+  BADGES.forEach(g => groupTiers(g).forEach(t => { if (tierOk(g, t, s)) mine.push(
+    `<div class="badge" title="${esc(t.note)}">${badgeSVG(g.shape, t.color, t.icon)}<span>${esc(t.name)}</span></div>`); }));
+  awards.forEach(a => mine.push(`<div class="badge" title="${esc(a.desc || '선생님이 준 배지')}">${badgeSVG('star', '#eab308', a.icon)}<span>${esc(a.name)}</span></div>`));
+  let html = `<div class="b-h">모은 배지</div>` + (mine.length
+    ? `<div class="b-grid">${mine.join('')}</div>`
+    : `<p class="b-empty">아직 모은 배지가 없어요. 아래 목표부터 하나씩 모아 봐요!</p>`);
+  const WHAT = { days: '접속', solved: '채점', fixed: '극복', labs: '탐구', sections: '이용한 카드', places: '완료한 장소' };
+  html += `<div class="b-h">다음 목표</div>` + BADGES.map(g => {
+    const tiers = groupTiers(g); if (!tiers.length) return '';
+    const v = statValue(s, g.stat), done = tiers.filter(t => tierOk(g, t, s)).length;
+    let goal, pct, color;
+    if (g.stat === 'places') {
+      goal = done >= tiers.length ? '모두 모았어요 ✓' : `${WHAT.places} ${done} / ${tiers.length}곳`;
+      pct = done / tiers.length * 100; color = '#ea580c';
+    } else {
+      const next = tiers.find(t => !tierOk(g, t, s)), last = tiers[tiers.length - 1];
+      if (!next) { goal = '모두 모았어요 ✓'; pct = 100; color = last.color; }
+      else { const at = tierAt(g, next); goal = `${WHAT[g.stat] || ''} ${v} / ${at}${esc(g.unit)} · 다음 ${esc(next.icon)} ${esc(next.name)}`; pct = Math.min(100, v / at * 100); color = next.color; }
+    }
+    const minis = tiers.map(t => { const ok = tierOk(g, t, s), tip = `${t.icon} ${t.name} — ${t.note}${ok ? ' (받음)' : ''}`;
+      return `<button class="b-pip ${ok ? '' : 'off'}" title="${esc(tip)}" aria-label="${esc(tip)}" onclick="toast(this.title)">${badgeSVG(g.shape, t.color, t.icon)}</button>`; }).join('');
+    return `<div class="b-row"><div class="b-top"><b>${esc(g.group)}</b><span class="b-nx">${goal}</span></div>
+      <div class="b-bar"><i style="width:${pct.toFixed(1)}%;background:${color}"></i></div><div class="b-mini">${minis}</div></div>`;
   }).join('');
-  if (awards.length) html += `<div class="brow"><span class="g">특별</span><div class="list">${awards.map(a =>
-    `<div class="badge" title="${esc(a.desc)}">${badgeSVG('star', '#eab308', a.icon)}<span>${esc(a.name)}</span></div>`).join('')}</div><span class="nx">선생님이 준 배지</span></div>`;
   return html;
 }
 
