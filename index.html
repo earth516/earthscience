@@ -377,7 +377,7 @@ let badgeFor = null;   // 대시보드에서 다른 학생의 배지를 계산�
 const canSee = subject => !subject || subject !== EARTH || (badgeFor ? !!badgeFor.earth : (user?.role === '교사' || !!user?.earth));
 const secOpen = sec => {
   if (!canSee(sec.subject)) return false;
-  if (sec.list === 'sims') return SIMS.some(i => canSee(i.subject));
+  if (sec.count === 'sims') return SIMS.some(i => canSee(i.subject));
   return true;
 };
 const openSections = () => SECTIONS.filter(secOpen);
@@ -592,8 +592,8 @@ function renderHome() {
     if (!secOpen(sec)) return `<div class="card locked" style="--c:${sec.color}" onclick="toast('지구과학 수강생에게만 열려요')">
       <span class="ic">${sec.img ? artImg(sec.img, 52) : sec.icon}</span><span class="tx"><h3>${esc(sec.title)}</h3><span class="sub">${LOCK_SVG} 지구과학 수강자 전용</span></span></div>`;
     let meta = '';
-    if (sec.list === 'sims') meta = `시뮬레이션 ${SIMS.filter(i => canSee(i.subject)).length}개`;
-    if (sec.list === 'labs') meta = `보고서 ${LABS.filter(i => canSee(i.subject)).length}개`;
+    if (sec.count === 'sims') meta = `시뮬레이션 ${SIMS.filter(i => canSee(i.subject)).length}개`;
+    if (sec.count === 'labs') meta = `보고서 ${LABS.filter(i => canSee(i.subject)).length}개`;
     if (sec.key === 'tour') meta = `답사지 ${tours.length}곳`;
     if (sec.key === 'check') meta = '단원별 개념 정리';
     if (sec.autoLogin) meta = SAME_SITE ? '자동 로그인' : '같은 학번·비번';

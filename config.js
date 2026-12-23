@@ -34,9 +34,9 @@ const SECTIONS = [
   { key: 'earth', img: 'earth', title: '지구과학 문제은행', icon: '🌏', color: '#0284c7', desc: '성취기준·주제별 문제 풀이 · 오답 노트',
     url: BASE + 'Earth_Test/', autoLogin: '지구과학', subject: '지구과학' },
   { key: 'sim', img: 'sim',   title: '시뮬레이션 실험실', icon: '🌀', color: '#7c3aed', desc: '직접 조작하며 원리를 찾는 시뮬레이션',
-    list: 'sims' },
+    url: BASE + 'lab-reports/?view=sim', count: 'sims' },
   { key: 'lab', img: 'lab',   title: '실험·활동 보고서', icon: '📋', color: '#d97706', desc: '실험하고 보고서로 정리하기',
-    list: 'labs', more: BASE + 'lab-reports/' },
+    url: BASE + 'lab-reports/?view=report', count: 'labs' },
   { key: 'tour', img: 'tour',  title: '가상 지질 답사',   icon: '🗺️', color: '#c2410c', desc: '360° 사진으로 떠나는 지질 답사',
     url: BASE + 'geo_tour/' },
 ];
@@ -44,6 +44,8 @@ const SECTIONS = [
 /* ④ 시뮬레이션 실험실 목록 (lab-reports 안의 시뮬레이션)
    - id 는 기록용 이름이에요. 한 번 정하면 바꾸지 마세요. */
 const LAB = path => BASE + 'lab-reports/reports/' + path + '/index.html';
+/* 시뮬레이션·보고서 목록은 lab-reports 사이트(index.html 의 ITEMS)가 원본이에요.
+   여기 목록은 허브 카드의 'N개' 숫자와 대시보드 이름 표시에만 써요. id 는 lab-reports 와 같게 맞춰 주세요. */
 const SIMS = [
   { id: 'greenhouse', title: '온실효과와 지구 열수지', subject: '지구과학', icon: '🌡️',
     desc: '두 페트병의 온도 곡선과 지구의 에너지 흐름 비교', url: LAB('earth-science/atmosphere-ocean/greenhouse-energy-balance') },
@@ -53,6 +55,10 @@ const SIMS = [
     desc: '나만의 지질 단면을 만들고 생성 순서를 거꾸로 추론', url: LAB('earth-science/geology/geo-section-lab') },
   { id: 'deep-circulation', title: '심층 순환의 발생 원리', subject: '지구과학', icon: '🌊',
     desc: '수온·염분 차이로 생기는 밀도류와 심층 순환', url: LAB('earth-science/atmosphere-ocean/deep-circulation') },
+  { id: 'enso', title: '평상시와 엘니뇨·라니냐 비교', subject: '지구과학', icon: '🌊',
+    url: LAB('earth-science/atmosphere-ocean/el-nino-la-nina-comparison') },
+  { id: 'enso-int', title: '평상시와 엘니뇨 비교', subject: '통합과학', icon: '🌊',
+    url: LAB('integrated-science/earth-science/el-nino-comparison') },
 ];
 
 /* ⑤ 실험·활동 보고서 목록 */
@@ -77,6 +83,8 @@ const LABS = [
     url: LAB('integrated-science/chemistry/copper-oxidation') },
   { id: 'zinc-copper', title: '산화 환원 - 아연판과 황산 구리(Ⅱ)', subject: '통합과학', icon: '🧫',
     url: LAB('integrated-science/chemistry/zinc-copper-reaction') },
+  { id: 'fossil-expo-int', title: '지질시대 화석 박람회', subject: '통합과학', icon: '🦕',
+    url: LAB('integrated-science/earth-science/geo-eras-expo') },
 ];
 
 /* ⑥ 가상 지질 답사 장소와 장소 배지 — geo_tour 의 tours/index.json 에서 자동으로 불러와요.
