@@ -431,7 +431,7 @@ async function doLogin() {
 
 async function resume() {
   user = lsGet(LS_HUB);
-  if (/[?&]logout=1/.test(location.search)) { history.replaceState(null, '', location.pathname); if (user) logout(); return; }   // 공부하기 등에서 로그아웃을 누르면 여기로 와요
+  if (/[?&]logout=1/.test(location.search)) { history.replaceState(null, '', location.pathname); if (user) logout(); else showLogin(); return; }   // 공부하기 등에서 로그아웃을 누르면 여기로 와요
   if (!user?.id || !(user.token || user.pw)) return showLogin();
   enterApp(true);
   try {
