@@ -4,7 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SJ's EarthScience</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect y='4' width='32' height='5' fill='%23e3cf9f'/><rect y='10' width='32' height='5' fill='%23c9935d'/><rect y='16' width='32' height='5' fill='%239a5f3d'/><rect y='22' width='32' height='5' fill='%233e5a73'/></svg>">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="description" content="문제은행 · 공부하기 · 시뮬레이션 실험실 · 가상 지질 답사 · 배지 모으기">
+<meta property="og:title" content="SJ's EarthScience">
+<meta property="og:description" content="문제은행 · 공부하기 · 실험실 · 가상 지질 답사 · 배지 모으기">
+<meta property="og:image" content="https://earth516.github.io/earthscience/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jiguyanolja.com/">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="config.js"></script>
 <style>
@@ -128,6 +137,7 @@ header.top .brand,.link{white-space:nowrap}
 .rk{list-style:none;margin:0;padding:0}
 .rk li{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line)}
 .rk li .k{width:28px;text-align:center;font-weight:800;color:var(--ink2)}
+.rk li .k img{display:block;margin:-4px auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.08))}
 .rk li .nm{flex:1;font-weight:700}
 .rk li .nm em{font-style:normal;font-size:11px;color:#fff;background:var(--accent);border-radius:5px;padding:1px 6px;margin-left:4px}
 .rk li .n{font-weight:800}
@@ -628,7 +638,7 @@ function openBadges(tab) {
 function rankHTML() {
   if (!rankData) return '<p class="b-empty" style="padding:24px 0">랭킹을 불러오는 중…</p>';
   const r = rankData, me = r.me;
-  const medal = k => k === 1 ? '🥇' : k === 2 ? '🥈' : k === 3 ? '🥉' : k;
+  const medal = k => k <= 3 ? `<img src="images/icons/rank${k}.webp" alt="${k}위" width="30" height="30">` : k;
   return `<div class="rk-me">${me && me.rank ? `<b>${me.rank}위</b><span>전체 ${r.total}명 중 · 배지 ${me.n}개</span>`
       : `<b>-</b><span>배지를 모으면 순위가 생겨요</span>`}</div>
     <div class="b-h rk-h"><span>전체 상위 10명</span>${r.at ? `<span class="rk-at">🕐 ${esc(r.at)} 기준</span>` : ''}</div>
