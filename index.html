@@ -555,7 +555,7 @@ function earnedBadges(s) {
 /* 배지 그림 — 모양은 묶음마다, 색은 단계마다 */
 let bid = 0;
 /* 배지 그림 — config 의 img(그림 파일)가 있으면 그 그림을, 없으면 도형을 그려요 */
-const PLACE_IMGS = ['daebudo', 'gosu', 'chotdae', 'cheongok', 'jusang', 'suwolbong', 'sainam', 'seorak', 'chaeseok', 'taejongdae'];
+const PLACE_IMGS = ['daebudo', 'gosu', 'chotdae', 'cheongok', 'jusang', 'suwolbong', 'sainam', 'seorak', 'chaeseok', 'taejongdae', 'yongmeori', 'yongduam'];
 const artImg = (img, size) => `<img class="art" src="images/icons/${img}.webp" width="${size}" height="${size}" alt="" draggable="false">`;
 function badgeArt(g, t, size = 42) {
   const img = t.img || (t.place && PLACE_IMGS.includes(t.place) ? t.place : '') || (g && g.stat === 'events' ? 'event' : '');

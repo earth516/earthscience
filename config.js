@@ -147,12 +147,12 @@ const BADGES = [
     ]},
   { group: '가상 답사', stat: 'places', unit: '곳', shape: 'pin',
     story: '장소마다 미션을 모두 성공하면 그 장소 배지',
-    tiers: [],   // ← 장소 배지 10개는 답사 사이트 tours/index.json 의 badge 에서 자동으로 만들어요
+    tiers: [],   // ← 장소 배지 12개는 답사 사이트 tours/index.json 의 badge 에서 자동으로 만들어요
     extra: [     // ← 같은 묶음에 들어가는 답사 배지 (stat 이 따로 있어요)
-      { stat: 'missions',   at: 20,    name: '노두 관찰자', img: 'mission20', icon: '🔍', color: '#fb923c', shape: 'circle', note: '답사 미션 20개 성공' },
-      { stat: 'missions',   at: 40,    name: '지층 기록자', img: 'mission40', icon: '📝', color: '#ea580c', shape: 'circle', note: '답사 미션 40개 성공' },
-      { stat: 'missions',   at: 60,    name: '지질 조사관', img: 'mission60', icon: '🗺️', color: '#9a3412', shape: 'circle', note: '답사 미션 60개 성공' },
-      { stat: 'placeCount', at: 'all', name: '국가지질공원 마스터', img: 'complete', icon: '🧭', color: '#0f766e', shape: 'globe', note: '답사 장소 10곳 모두 미션 완료' },
+      { stat: 'missions',   at: 30,    name: '노두 관찰자', img: 'mission20', icon: '🔍', color: '#fb923c', shape: 'circle', note: '답사 미션 30개 성공' },
+      { stat: 'missions',   at: 60,    name: '지층 기록자', img: 'mission40', icon: '📝', color: '#ea580c', shape: 'circle', note: '답사 미션 60개 성공' },
+      { stat: 'missions',   at: 90,    name: '지질 조사관', img: 'mission60', icon: '🗺️', color: '#9a3412', shape: 'circle', note: '답사 미션 90개 성공' },
+      { stat: 'placeCount', at: 'all', name: '국가지질공원 마스터', img: 'complete', icon: '🧭', color: '#0f766e', shape: 'globe', note: '답사 장소 12곳 모두 미션 완료' },
     ]},
   { group: '연속 접속', stat: 'streak', unit: '일', shape: 'circle',
     story: '달이 차오르듯 하루하루 이어 가기',
