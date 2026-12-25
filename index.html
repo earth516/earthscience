@@ -526,7 +526,9 @@ function statValue(s, stat) {
     tours: (s.tours || []).length, places: (s.toursDone || []).length, labs: (s.labs || []).length,
     sections: (s.sections || []).filter(k => keys.includes(k)).length,
     streak: s.streak || 0, missions: s.missions || 0, placeCount: (s.toursDone || []).length,
-    both: Math.min(s.solved?.int || 0, s.solved?.earth || 0) }[stat] || 0;
+    both: Math.min(s.solved?.int || 0, s.solved?.earth || 0),
+    sims: (s.labs || []).filter(x => String(x).startsWith('sim:')).length,
+    notes: s.notes || 0, questions: s.questions || 0, early: s.early || 0, weekend: s.weekend || 0 }[stat] || 0;
 }
 const tierAt = (g, t) => t.at === 'all' ? ((t.stat || g.stat) === 'tours' || (t.stat || g.stat) === 'placeCount' ? tours.length : openSections().length) : t.at;
 let EVENTS = [];   // 허브 시트 '이벤트' 탭 (서버가 home·dash 와 함께 보내 줘요)
@@ -680,14 +682,20 @@ function badgesHTML(s, awards) {
     ? `<div class="b-grid">${mine.join('')}</div>`
     : `<p class="b-empty">아직 모은 배지가 없어요. 아래 목표부터 하나씩 모아 봐요!</p>`);
   const WHAT = { days: '접속', solved: '채점', fixed: '극복', labs: '탐구', sections: '이용한 카드', places: '완료한 장소',
-    streak: '최고 연속', missions: '성공한 미션', placeCount: '완료한 장소', both: '두 과목 중 적은 쪽', events: '기간 내 채점' };
+    streak: '최고 연속', missions: '성공한 미션', placeCount: '완료한 장소', both: '두 과목 중 적은 쪽', events: '기간 내 채점',
+    notes: '정리한', questions: '질문한', sims: '열어 본 시뮬레이션' };
+  /* 숨은 배지: 받기 전에는 물음표로만 보여요 */
+  const HID = { svg: s2 => artImg('mystery', s2), name: '숨은 배지', desc: '어떻게 받는지는 비밀이에요. 여러 가지로 사이트를 써 보세요!' };
   html += `<div class="b-h">다음 목표</div>` + visibleBadges().map(g => {
     let tiers = groupTiers(g);
     if (g.stat === 'events') tiers = tiers.filter(t => !tierOk(g, t, s) && t.from <= todayStr && t.until >= todayStr);   // 진행 중인 이벤트만
     if (!tiers.length) return '';
     const done = tiers.filter(t => tierOk(g, t, s)).length;
     let goal, pct, color;
-    if (g.stat === 'places') {
+    if (g.hidden) {
+      goal = done >= tiers.length ? '모두 찾았어요 ✓' : `찾은 숨은 배지 ${done} / ${tiers.length}개`;
+      pct = done / tiers.length * 100; color = '#94a3b8';
+    } else if (g.stat === 'places') {
       const pl = tiers.filter(t => t.place), pd = pl.filter(t => tierOk(g, t, s)).length;
       goal = done >= tiers.length ? '모두 모았어요 ✓' : `${WHAT.places} ${pd} / ${pl.length}곳 · 성공한 미션 ${statValue(s, 'missions')}개`;
       pct = pl.length ? pd / pl.length * 100 : 0; color = '#ea580c';
@@ -699,6 +707,7 @@ function badgesHTML(s, awards) {
         pct = Math.min(100, nv / at * 100); color = next.color; }
     }
     const minis = tiers.map(t => { const ok = tierOk(g, t, s), v = tierValue(g, t, s), at = tierAt(g, t);
+      if (g.hidden && !ok) return card({ svg: HID.svg(96), name: HID.name, kind: g.group, desc: HID.desc, story: g.story, ok: false, prog: '아직 찾지 못했어요' }, 'b-pip off', HID.svg(42));
       const prog = ok ? '' : t.place ? '아직 미션을 다 끝내지 않았어요' : `지금 ${v} / ${at}${t.stat === 'missions' ? '개' : g.unit}`;
       return card({ svg: badgeArt(g, t, 96), name: t.name, kind: g.stat === 'events' ? '기간 한정 이벤트 배지' : g.group, desc: t.note, story: g.story, ok, prog },
         `b-pip ${ok ? '' : 'off'}`, badgeArt(g, t)); }).join('');
